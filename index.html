@@ -208,6 +208,13 @@ tr:hover td{background:var(--surface2)}
 .rc-truths{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:8px}
 .rc-truths li{background:var(--surface2);border-radius:var(--radius-sm);padding:9px 11px;font-size:12.5px;line-height:1.5}
 .rc-truths li b.h{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.rc-acts{margin:12px 0 0;padding:0;list-style:none;counter-reset:a}
+.rc-acts li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--border);font-size:12.5px;line-height:1.5}
+.rc-acts li::before{counter-increment:a;content:counter(a);width:22px;height:22px;border-radius:50%;background:var(--text);color:var(--surface);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+.rc-acts .t{font-weight:600;font-size:13.5px;color:var(--text)}
+.rc-acts .why{color:var(--muted)}
+.rc-acts .imp{font-weight:600;white-space:nowrap;text-align:right;font-size:12.5px}
+.rc-acts .imp small{display:block;font-weight:400;color:var(--muted);font-size:10.5px}
 .play-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
 .play-kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
 .play-kpi .lbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -338,7 +345,7 @@ tr:hover td{background:var(--surface2)}
     </div>
     <div class="sidebar-footer">
       <div class="sync-status" id="sync-status">Connected to Google Sheets</div>
-      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 30 Nov 2026c</span>
+      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 30 Nov 2026d</span>
       <button class="btn sm" onclick="syncNow()"><i class="ti ti-refresh"></i> Sync now</button>
       <button class="btn sm" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
       <button class="btn sm" onclick="lockTracker()" title="Forget the passcode and clear saved data on this device"><i class="ti ti-lock"></i> Lock</button>
@@ -2315,6 +2322,39 @@ function renderReality(){
   if(stuck.length)T.push(`<b class="h">Where the money’s stuck</b>${stuck.map(x=>`<b>${x.l}</b>: ${fm(x.sp)} spent, ${fm(x.back)} back from sales (${Math.round(x.pctBack)}%) and ${fm(x.hold)} still held — <span class="play-down">${fm(-x.gap)} short</span>`).join('<br>')}${best?`<br>Best: <b>${best.l}</b>, <span class="play-up">${fm(best.gap)} ahead</span> counting stock.`:''}<br><span style="color:var(--muted);font-size:11px">“Held” is your Collectr collection only — your inventory value isn’t split by game, so a game with stock on Cardmarket may be less short than it looks.</span>`);
   if(coll>0)T.push(`<b class="h">Concentration</b>Your top 5 items are <b>${Math.round(topV/coll*100)}%</b> of collection value (${fm(topV)}): ${top.map(c=>relEsc(String(c.name).replace(/\s*\(x\d+\)$/,''))).join(', ')}. A 20% drop in those alone would move you ${fm(topV*0.2)}.`);
   T.push(`<b class="h">Over the life of the business</b>${months.toFixed(0)} months in: on average ${fm(spend/months)} spent and ${fm(profit/months)} profit a month.`);
+  // ── What to do next: rule-based actions, ranked by estimated £ a month
+  const A=[];
+  const from30=new Date(t0.getTime()-30*DAY),from60=new Date(t0.getTime()-60*DAY);
+  const s30=state.sales.filter(s=>{const x=parseDateToObj(s.date);return x&&x>from30;});
+  const rev30=s30.reduce((a,s)=>a+(parseFloat(s.price)||0)+(parseFloat(s.shippingCharged)||0),0),prof30=s30.reduce((a,s)=>a+calcSaleProfit(s),0);
+  const costShare=rev30?(rev30-prof30)/rev30:0,orders30=s30.length,aov=orders30?rev30/orders30:0;
+  const cmRev90=state.sales.reduce((a,s)=>{const x=parseDateToObj(s.date);return x&&x>from90&&s.platform==='Cardmarket'?a+(parseFloat(s.price)||0):a;},0)/3;
+  const monthsStock=cmRev90>0?inv/cmRev90:null;
+  // per-game 90-day spend and 30-day momentum
+  const sp90g={};state.purchases.forEach(p=>{const x=parseDateToObj(p.date);if(!x||x<=from90)return;const g=playPurchaseGame(p);if(g)sp90g[g]=(sp90g[g]||0)+(parseFloat(p.amount)||0);});
+  const c30={},c60={};state.sales.forEach(s=>{const x=parseDateToObj(s.date);if(!x||x<=from60)return;const b=x>from30?c30:c60;Object.entries(playSaleSplit(s)).forEach(([k,v])=>{b[k]=(b[k]||0)+v.cards;});});
+  games.forEach(x=>{x.ret=x.sp?(x.back+x.hold)/x.sp:0;x.mom=(c60[x.k]?(c30[x.k]||0)/c60[x.k]:(c30[x.k]?2:0));x.sp90=sp90g[x.k]||0;});
+  // 1. Spending vs profit
+  if(mSpend>mProfit&&mSpend>0){const cap=Math.max(0,Math.round(mProfit/10)*10);
+    A.push({imp:mSpend-mProfit,t:`Cap buying at about ${fm(cap)} a month`,why:`You’ve averaged ${fm(mSpend)}/month spent vs ${fm(mProfit)}/month profit over 90 days. Matching spend to profit stops the cash gap growing; anything above that is a bet on stock rising.`});}
+  // 2. Too much stock for the sales rate
+  if(monthsStock!==null&&monthsStock>4)A.push({imp:Math.min(inv*0.1,inv/monthsStock),t:`Sell down stock before restocking`,why:`Your ${fm(inv)} inventory is about <b>${monthsStock.toFixed(1)} months</b> of Cardmarket sales at the current rate (${fm(cmRev90)}/month). Money sitting in slow stock can’t be reinvested — consider a price cut on older listings or bundles for the slowest sets.`});
+  // 3. Costs eating small orders
+  if(costShare>0.22&&orders30>=10)A.push({imp:rev30*0.05,t:`Lift prices on low-value cards / push bigger orders`,why:`Fees, postage and packaging take <b>${Math.round(costShare*100)}%</b> of what buyers pay (30 days), with an average order of ${fm(aov)}. Each order costs roughly the same to send, so raising the floor price on cheap cards or offering multi-buy discounts lifts profit per order. A 5% price rise on the last 30 days would be worth ~${fm(rev30*0.05)}/month.`});
+  // 4. Lean into the game that returns best and is selling
+  const lean=games.filter(x=>x.ret>=1&&x.mom>=0.9&&(c30[x.k]||0)>=5).sort((a,b)=>b.ret-a.ret)[0];
+  if(lean)A.push({imp:(gBack[lean.k]||0)/months*0.2,t:`Lean into ${lean.l}`,why:`${lean.l} has returned <b>${Math.round(lean.ret*100)}%</b> of what you’ve spent on it (sales profit + stock held) and sold ${c30[lean.k]||0} cards in the last 30 days${c60[lean.k]?`, ${lean.mom>=1.1?'up':'level'} on the month before`:''}. If you’re going to buy, buy here first.`});
+  // 5. Pause the weakest game
+  const pause=games.filter(x=>x!==lean&&x.ret<0.8&&x.sp90>0&&x.mom<1.1).sort((a,b)=>(a.ret-b.ret)||(b.sp90-a.sp90))[0];
+  if(pause)A.push({imp:pause.sp90/3,t:`Pause buying ${pause.l}`,why:`${pause.l} has returned ${Math.round(pause.ret*100)}% of its ${fm(pause.sp)} spend so far${pause.mom<0.9?' and its sales are slowing':''}, yet you spent ${fm(pause.sp90)} on it in the last 90 days. Hold off until the stock you have sells through.`});
+  // 6. Bank gains on top risers
+  const risers=state.collection.map(c=>({c,g:(parseFloat(c.marketValue)||0)-(parseFloat(c.cost)||0),v:parseFloat(c.marketValue)||0})).filter(x=>x.g>0&&x.v>=50).sort((a,b)=>b.g-a.g).slice(0,2);
+  if(risers.length&&cash<0)A.push({imp:risers.reduce((a,x)=>a+x.g,0)*pct/100/6,t:`Consider selling ${risers.length===1?'your biggest winner':'1–2 of your biggest winners'}`,why:`${risers.map(x=>`${relEsc(String(x.c.name).replace(/\s*\(x\d+\)$/,''))} (${fm(x.v)}, ${fm(x.g)} over cost)`).join(' and ')}. Selling turns paper gains into cash and reduces concentration — only if you don’t expect them to keep rising.`});
+  A.sort((a,b)=>b.imp-a.imp);
+  const actions=A.length?`<div style="margin-top:14px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">What to do next <span style="font-weight:500;text-transform:none;letter-spacing:0">· ranked by rough £ a month · based on your last 30–90 days</span></div>
+    <ol class="rc-acts">${A.slice(0,5).map(a=>`<li><div><div class="t">${a.t}</div><div class="why">${a.why}</div></div><div class="imp">~${fm(a.imp)}<small>a month</small></div></li>`).join('')}</ol>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px">Estimates from your own figures, not guarantees — they ignore price changes in the market. These are suggestions to weigh, not financial advice.</div>`
+    :`<div style="margin-top:12px;color:var(--muted);font-size:12.5px">No clear actions — spending is within profit, stock is turning over and costs look reasonable.</div>`;
   el.innerHTML=`<div class="rc"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Reality check</div><span style="font-size:11px;color:var(--muted)">from your sales, purchases, collection and inventory</span></div>
     <div class="rc-top">
       <div class="rc-fig" style="border-color:${col(net)}"><div class="l">Net position (dashboard)</div><div class="v" style="color:${col(net)}">${sign(net)}</div><div class="s">profit − spend + stock at market</div></div>
@@ -2323,7 +2363,7 @@ function renderReality(){
       <div class="rc-fig" style="border-color:var(--border)"><div class="l">Tied up in stock</div><div class="v">${fm(paper)}</div><div class="s">${cash<0?`covers ${Math.round(paper/-cash*100)}% of the cash gap`:'on top of your cash'}</div></div>
       ${trend.length>2?`<div class="rc-fig" style="border-color:var(--border)"><div class="l">Net position · 13 weeks</div><div style="margin-top:4px">${playSpark(trend.map(x=>x.v-Math.min(...trend.map(y=>y.v))),trend[trend.length-1].v>=trend[0].v?'#1D9E75':'#D85A30',150,34)}</div><div class="s">${sign(trend[0].v)} → ${sign(net)}</div></div>`:''}
     </div>
-    <ul class="rc-truths">${T.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+    <ul class="rc-truths">${T.map(x=>`<li>${x}</li>`).join('')}</ul>${actions}</div>`;
 }
 function renderStateOfPlay(){
   try{renderReality();}catch(e){console.error(e);}
