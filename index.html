@@ -199,6 +199,15 @@ tr:hover td{background:var(--surface2)}
 .psa-ok{color:var(--green)}.psa-bad{color:var(--red)}.psa-warn{color:#B8860B}
 .psa-reasons{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55}
 .psa-g{display:inline-block;min-width:26px;text-align:center;font-weight:700;border-radius:5px;padding:1px 6px;font-size:12px;color:#fff}
+.rc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.rc-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:8px 0 12px}
+.rc-fig{border-left:3px solid var(--border);padding:2px 0 2px 10px}
+.rc-fig .l{font-size:11px;color:var(--muted)}
+.rc-fig .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.rc-fig .s{font-size:11.5px;color:var(--muted)}
+.rc-truths{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:8px}
+.rc-truths li{background:var(--surface2);border-radius:var(--radius-sm);padding:9px 11px;font-size:12.5px;line-height:1.5}
+.rc-truths li b.h{display:block;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
 .play-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
 .play-kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
 .play-kpi .lbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -329,7 +338,7 @@ tr:hover td{background:var(--surface2)}
     </div>
     <div class="sidebar-footer">
       <div class="sync-status" id="sync-status">Connected to Google Sheets</div>
-      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 30 Nov 2026b</span>
+      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 30 Nov 2026c</span>
       <button class="btn sm" onclick="syncNow()"><i class="ti ti-refresh"></i> Sync now</button>
       <button class="btn sm" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
       <button class="btn sm" onclick="lockTracker()" title="Forget the passcode and clear saved data on this device"><i class="ti ti-lock"></i> Lock</button>
@@ -704,6 +713,7 @@ tr:hover td{background:var(--surface2)}
     <!-- STATE OF PLAY -->
     <div id="page-state-of-play" class="page">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><div class="page-title">State of play</div><span id="play-stamp" style="font-size:12px;color:var(--muted)"></span></div>
+      <div id="play-reality"></div>
       <div id="play-page"></div>
     </div>
 
@@ -1010,7 +1020,7 @@ async function loadFromSheets(){
     if(data.Collection&&data.Collection.length>1){
       state.collection=data.Collection.slice(1).map(r=>({id:r[0],name:r[1],type:r[2],game:r[3],status:r[4],set:r[5]||'',cn:r[6]||'',cost:parseFloat(r[7])||0,marketValue:parseFloat(r[8])||0,priceUrl:r[9]||'',notes:r[10]||'',added:r[11]?dayKey(r[11]):'',source:r[12]||'',cardSet:r[13]||''})).filter(c=>c.name);
     }
-    if(data.Settings&&data.Settings.length>1){const map={};data.Settings.slice(1).forEach(r=>{if(r[0])map[r[0]]=r[1];});if(map.cmFee!==undefined)state.settings.cmFee=parseFloat(map.cmFee)||5;if(map.ebFee!==undefined)state.settings.ebFee=parseFloat(map.ebFee)||12;if(map.otFee!==undefined)state.settings.otFee=parseFloat(map.otFee)||0;if(map.inventoryValue!==undefined)state.settings.inventoryValue=parseFloat(map.inventoryValue)||0;try{state.settings.inventoryHistory=map.inventoryHistory?JSON.parse(map.inventoryHistory):[];}catch(e){state.settings.inventoryHistory=[];}try{if(map.releaseFeeds)state.settings.releaseFeeds=JSON.parse(map.releaseFeeds);}catch(e){}}
+    if(data.Settings&&data.Settings.length>1){const map={};data.Settings.slice(1).forEach(r=>{if(r[0])map[r[0]]=r[1];});if(map.realisePct!==undefined&&map.realisePct!=='')state.settings.realisePct=parseFloat(map.realisePct)||82;if(map.cmFee!==undefined)state.settings.cmFee=parseFloat(map.cmFee)||5;if(map.ebFee!==undefined)state.settings.ebFee=parseFloat(map.ebFee)||12;if(map.otFee!==undefined)state.settings.otFee=parseFloat(map.otFee)||0;if(map.inventoryValue!==undefined)state.settings.inventoryValue=parseFloat(map.inventoryValue)||0;try{state.settings.inventoryHistory=map.inventoryHistory?JSON.parse(map.inventoryHistory):[];}catch(e){state.settings.inventoryHistory=[];}try{if(map.releaseFeeds)state.settings.releaseFeeds=JSON.parse(map.releaseFeeds);}catch(e){}}
     if(data.Packaging&&data.Packaging.length>1){state.packaging=data.Packaging.slice(1).map(r=>({name:r[0],cost:parseFloat(r[1])||0})).filter(p=>p.name);}
     if(data.Postage&&data.Postage.length>1){state.postage=data.Postage.slice(1).map(r=>({name:r[0],cost:parseFloat(r[1])||0})).filter(p=>p.name);}
     if(data.Buyers&&data.Buyers.length>1){
@@ -1109,7 +1119,7 @@ async function flushSaves(){
         await saveSheetData('Snapshots',allKeys,dataRows);
       }
     }
-    if(sheet==='Settings') await saveSheetData('Settings',['Key','Value'],[['cmFee',state.settings.cmFee],['ebFee',state.settings.ebFee],['otFee',state.settings.otFee],['inventoryValue',state.settings.inventoryValue||0],['inventoryHistory',JSON.stringify(state.settings.inventoryHistory||[])],['releaseFeeds',JSON.stringify(state.settings.releaseFeeds||DEFAULT_FEEDS)]]);
+    if(sheet==='Settings') await saveSheetData('Settings',['Key','Value'],[['cmFee',state.settings.cmFee],['ebFee',state.settings.ebFee],['otFee',state.settings.otFee],['inventoryValue',state.settings.inventoryValue||0],['inventoryHistory',JSON.stringify(state.settings.inventoryHistory||[])],['releaseFeeds',JSON.stringify(state.settings.releaseFeeds||DEFAULT_FEEDS)],['realisePct',state.settings.realisePct??82]]);
     if(sheet==='Packaging') await saveSheetData('Packaging',['Name','Cost'],state.packaging.map(p=>[p.name,p.cost]));
     if(sheet==='Postage') await saveSheetData('Postage',['Name','Cost'],state.postage.map(p=>[p.name,p.cost]));
   }
@@ -2248,7 +2258,75 @@ function playSpark(vals,color,w=90,h=22){const mx=Math.max(1,...vals),n=vals.len
 function playBadge(now,prev){if(!prev&&!now)return'<span class="play-badge flat">—</span>';if(!prev)return'<span class="play-badge up">New</span>';
   const pct=(now-prev)/prev*100;return Math.abs(pct)<10?'<span class="play-badge flat">Steady</span>':pct>0?`<span class="play-badge up">▲ ${Math.round(pct)}%</span>`:`<span class="play-badge down">▼ ${Math.round(-pct)}%</span>`;}
 function playChart(id,cfg){const cv=document.getElementById(id);if(!cv||typeof Chart==='undefined')return;try{playCharts.push(new Chart(cv,cfg));}catch(e){}}
+// ── Reality check: the honest picture behind the net position, from the tracker's own data ──
+function rcInventoryAt(d){const h=(state.settings.inventoryHistory||[]).map(x=>({d:parseDateToObj(x.d),v:parseFloat(x.v)||0})).filter(x=>x.d).sort((a,b)=>a.d-b.d);
+  const b=h.filter(x=>x.d<=d);return b.length?b[b.length-1].v:(h.length?null:null);}
+function rcCollectionAt(d){const sn=(state.snapshots||[]).map(x=>({d:parseDateToObj(x.Date),v:parseFloat(x.TotalMarket)||0})).filter(x=>x.d&&x.v>0).sort((a,b)=>a.d-b.d);
+  const b=sn.filter(x=>x.d<=d);return b.length?b[b.length-1].v:null;}
+function rcNetAt(d){
+  const prof=state.sales.reduce((a,s)=>{const x=parseDateToObj(s.date);return x&&x<=d?a+calcSaleProfit(s):a;},0);
+  const spend=state.purchases.reduce((a,p)=>{const x=parseDateToObj(p.date);return x&&x<=d?a+(parseFloat(p.amount)||0):a;},0);
+  const coll=rcCollectionAt(d),inv=rcInventoryAt(d);
+  return{cash:prof-spend,coll,inv,net:coll===null?null:prof-spend+coll+(inv??0),invKnown:inv!==null};
+}
+function rcSetPct(v){const n=Math.min(100,Math.max(30,parseFloat(v)||82));state.settings.realisePct=n;scheduleSave('Settings');renderReality();}
+function renderReality(){
+  const el=document.getElementById('play-reality');if(!el)return;
+  const DAY=86400000,t0=new Date();t0.setHours(23,59,59,0);
+  const profit=state.sales.reduce((a,s)=>a+calcSaleProfit(s),0),spend=state.purchases.reduce((a,p)=>a+(parseFloat(p.amount)||0),0);
+  const coll=state.collection.reduce((a,c)=>a+(parseFloat(c.marketValue)||0),0),collCost=state.collection.reduce((a,c)=>a+(parseFloat(c.cost)||0),0);
+  const inv=parseFloat(state.settings.inventoryValue)||0;
+  const cash=profit-spend,paper=coll+inv,net=cash+paper;
+  const pct=state.settings.realisePct??82,realNet=cash+paper*pct/100;
+  // Pace over the last 90 days
+  const from90=new Date(t0.getTime()-90*DAY);
+  const p90=state.sales.reduce((a,s)=>{const x=parseDateToObj(s.date);return x&&x>from90?a+calcSaleProfit(s):a;},0);
+  const s90=state.purchases.reduce((a,p)=>{const x=parseDateToObj(p.date);return x&&x>from90?a+(parseFloat(p.amount)||0):a;},0);
+  const mProfit=p90/3,mSpend=s90/3,mCash=mProfit-mSpend;
+  const then=rcNetAt(from90),netChange=then.net!==null?net-then.net:null,mNet=netChange!==null?netChange/3:null;
+  // First activity date → age of the business
+  const firstD=[...state.sales.map(s=>parseDateToObj(s.date)),...state.purchases.map(p=>parseDateToObj(p.date))].filter(Boolean).sort((a,b)=>a-b)[0];
+  const months=firstD?Math.max(1,(t0-firstD)/DAY/30.44):1;
+  // Per game: spent vs profit back (all time)
+  const gSpend={},gBack={};
+  state.purchases.forEach(p=>{const g=playPurchaseGame(p);if(g)gSpend[g]=(gSpend[g]||0)+(parseFloat(p.amount)||0);});
+  state.sales.forEach(s=>Object.entries(playSaleSplit(s)).forEach(([k,v])=>{gBack[k]=(gBack[k]||0)+v.profit;}));
+  const gColl={};state.collection.forEach(c=>{const g=collGame(c)==='pokemon_jp'?'pokemon':collGame(c);gColl[g]=(gColl[g]||0)+(parseFloat(c.marketValue)||0);});
+  const games=PLAY_GAMES.map(([k,l])=>({k,l,sp:gSpend[k]||0,back:gBack[k]||0,hold:gColl[k]||0})).filter(x=>x.sp>=100);
+  games.forEach(x=>{x.gap=x.back+x.hold-x.sp;x.pctBack=x.sp?x.back/x.sp*100:0;});
+  const stuck=games.slice().sort((a,b)=>a.gap-b.gap).filter(x=>x.gap<0).slice(0,3);
+  const best=games.slice().sort((a,b)=>b.gap-a.gap).filter(x=>x.gap>0)[0];
+  // Concentration
+  const top=state.collection.slice().sort((a,b)=>(parseFloat(b.marketValue)||0)-(parseFloat(a.marketValue)||0)).slice(0,5);
+  const topV=top.reduce((a,c)=>a+(parseFloat(c.marketValue)||0),0);
+  // Net position trend, weekly for 13 weeks
+  const trend=[];for(let w=12;w>=0;w--){const d=new Date(t0.getTime()-w*7*DAY);const r=rcNetAt(d);if(r.net!==null)trend.push({d,v:w===0?net:r.net});}
+  const sign=v=>(v<0?'−':'')+fm(Math.abs(v));
+  const col=v=>v<0?'var(--red)':'var(--green)';
+  // Truths
+  const T=[];
+  T.push(`<b class="h">Cash vs paper</b>You’ve spent <b>${fm(spend)}</b> and made <b>${fm(profit)}</b> profit from sales, so in cash you’re at <b style="color:${col(cash)}">${sign(cash)}</b>. The rest of your position — <b>${fm(paper)}</b> — is stock (collection ${fm(coll)}, inventory ${fm(inv)}). It only becomes money when it sells.`);
+  T.push(`<b class="h">If you sold everything</b>Market value isn’t what lands in your account: fees, postage and selling sealed under market take a cut. At <input type="number" min="30" max="100" step="1" value="${pct}" onchange="rcSetPct(this.value)" style="width:48px;font-size:12px;padding:1px 4px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:4px">% of market, your stock is worth about <b>${fm(paper*pct/100)}</b>, putting you at <b style="color:${col(realNet)}">${sign(realNet)}</b> rather than the ${sign(net)} on the dashboard.`);
+  if(mCash<0&&mProfit>0)T.push(`<b class="h">Pace</b>Over the last 90 days you’ve spent <b>${fm(mSpend)}</b> a month and made <b>${fm(mProfit)}</b> a month in profit. Cash is going out ${fm(-mCash)} a month faster than it comes back${mNet!==null&&mNet>0?` — but rising stock values mean your overall position still improved by ${fm(mNet)} a month.`:'. At this pace sales alone never catch up — breaking even depends on selling stock or spending less.'}`);
+  else if(mCash>=0)T.push(`<b class="h">Pace</b>Over the last 90 days profit (<b>${fm(mProfit)}</b>/month) has covered spending (<b>${fm(mSpend)}</b>/month) — cash is growing by <b>${fm(mCash)}</b> a month.${cash<0&&mCash>0?` At that rate, cash breaks even in about <b>${Math.ceil(-cash/mCash)} months</b>.`:''}`);
+  else T.push(`<b class="h">Pace</b>No sales profit in the last 90 days, against ${fm(mSpend)} a month spent.`);
+  if(mNet!==null)T.push(`<b class="h">Direction · 90 days</b>Including stock, your net position has ${mNet>=0?'improved':'worsened'} by <b style="color:${col(mNet)}">${fm(Math.abs(netChange))}</b> (${fm(Math.abs(mNet))} a month).${net<0&&mNet>0?` If that continues you reach break-even in about <b>${Math.ceil(-net/mNet)} months</b>.`:net<0?' At this rate the gap keeps growing.':''}`);
+  T.push(`<b class="h">Is holding paying off?</b>Your collection cost <b>${fm(collCost)}</b> and is worth <b>${fm(coll)}</b> — ${coll>=collCost?`<span class="play-up">up ${fm(coll-collCost)} (${collCost?Math.round((coll-collCost)/collCost*100):0}%)</span>`:`<span class="play-down">down ${fm(collCost-coll)} (${collCost?Math.round((collCost-coll)/collCost*100):0}%)</span>`} on paper. ${coll*pct/100<collCost?`After selling costs (${pct}%) it would return less than it cost.`:`Even after selling costs (${pct}%) it’s ahead of what you paid.`}`);
+  if(stuck.length)T.push(`<b class="h">Where the money’s stuck</b>${stuck.map(x=>`<b>${x.l}</b>: ${fm(x.sp)} spent, ${fm(x.back)} back from sales (${Math.round(x.pctBack)}%) and ${fm(x.hold)} still held — <span class="play-down">${fm(-x.gap)} short</span>`).join('<br>')}${best?`<br>Best: <b>${best.l}</b>, <span class="play-up">${fm(best.gap)} ahead</span> counting stock.`:''}<br><span style="color:var(--muted);font-size:11px">“Held” is your Collectr collection only — your inventory value isn’t split by game, so a game with stock on Cardmarket may be less short than it looks.</span>`);
+  if(coll>0)T.push(`<b class="h">Concentration</b>Your top 5 items are <b>${Math.round(topV/coll*100)}%</b> of collection value (${fm(topV)}): ${top.map(c=>relEsc(String(c.name).replace(/\s*\(x\d+\)$/,''))).join(', ')}. A 20% drop in those alone would move you ${fm(topV*0.2)}.`);
+  T.push(`<b class="h">Over the life of the business</b>${months.toFixed(0)} months in: on average ${fm(spend/months)} spent and ${fm(profit/months)} profit a month.`);
+  el.innerHTML=`<div class="rc"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Reality check</div><span style="font-size:11px;color:var(--muted)">from your sales, purchases, collection and inventory</span></div>
+    <div class="rc-top">
+      <div class="rc-fig" style="border-color:${col(net)}"><div class="l">Net position (dashboard)</div><div class="v" style="color:${col(net)}">${sign(net)}</div><div class="s">profit − spend + stock at market</div></div>
+      <div class="rc-fig" style="border-color:${col(realNet)}"><div class="l">If you sold everything</div><div class="v" style="color:${col(realNet)}">${sign(realNet)}</div><div class="s">stock at ${pct}% of market</div></div>
+      <div class="rc-fig" style="border-color:${col(cash)}"><div class="l">Cash result</div><div class="v" style="color:${col(cash)}">${sign(cash)}</div><div class="s">${fm(profit)} profit − ${fm(spend)} spent</div></div>
+      <div class="rc-fig" style="border-color:var(--border)"><div class="l">Tied up in stock</div><div class="v">${fm(paper)}</div><div class="s">${cash<0?`covers ${Math.round(paper/-cash*100)}% of the cash gap`:'on top of your cash'}</div></div>
+      ${trend.length>2?`<div class="rc-fig" style="border-color:var(--border)"><div class="l">Net position · 13 weeks</div><div style="margin-top:4px">${playSpark(trend.map(x=>x.v-Math.min(...trend.map(y=>y.v))),trend[trend.length-1].v>=trend[0].v?'#1D9E75':'#D85A30',150,34)}</div><div class="s">${sign(trend[0].v)} → ${sign(net)}</div></div>`:''}
+    </div>
+    <ul class="rc-truths">${T.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+}
 function renderStateOfPlay(){
+  try{renderReality();}catch(e){console.error(e);}
   const el=document.getElementById('play-page');if(!el)return;
   playCharts.forEach(c=>{try{c.destroy();}catch(e){}});playCharts=[];
   const now=new Date(),t0=new Date(now);t0.setHours(0,0,0,0);const DAY=86400000,tEnd=new Date(t0.getTime()+DAY);
