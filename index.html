@@ -199,6 +199,17 @@ tr:hover td{background:var(--surface2)}
 .psa-ok{color:var(--green)}.psa-bad{color:var(--red)}.psa-warn{color:#B8860B}
 .psa-reasons{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55}
 .psa-g{display:inline-block;min-width:26px;text-align:center;font-weight:700;border-radius:5px;padding:1px 6px;font-size:12px;color:#fff}
+.play{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.play-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.play-head b{font-size:15px}
+.play-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px}
+.play-box{background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;font-size:12.5px;line-height:1.5}
+.play-box h4{margin:0 0 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.play-box .big{font-size:17px;font-weight:600;color:var(--text)}
+.play-box ul{margin:4px 0 0;padding-left:16px}
+.play-box li{margin:1px 0}
+.play-up{color:var(--green)}.play-down{color:var(--red)}
+.play-box a{color:inherit}
 .log-sale-bar{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 -6px 18px rgba(0,0,0,.18)}
 .gq-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
 .gq-toolbar .btn{font-size:11.5px;padding:3px 9px}
@@ -292,7 +303,7 @@ tr:hover td{background:var(--surface2)}
     </div>
     <div class="sidebar-footer">
       <div class="sync-status" id="sync-status">Connected to Google Sheets</div>
-      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 24 Nov 2026</span>
+      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 30 Nov 2026</span>
       <button class="btn sm" onclick="syncNow()"><i class="ti ti-refresh"></i> Sync now</button>
       <button class="btn sm" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
       <button class="btn sm" onclick="lockTracker()" title="Forget the passcode and clear saved data on this device"><i class="ti ti-lock"></i> Lock</button>
@@ -305,6 +316,7 @@ tr:hover td{background:var(--surface2)}
     <div id="page-dashboard" class="page active">
       <div class="page-title">Dashboard</div>
 
+      <div id="dash-play" style="margin-bottom:16px"></div>
       <div id="dash-summary" style="margin-bottom:16px"></div>
       <div id="dash-releases" style="margin-bottom:16px"></div>
 
@@ -1426,7 +1438,7 @@ async function loadReleases(){
         .replace(/\b(op|st|eb|dp|gc|prb|tcg|mtg|psa|me)(?=\b|-?\d)/gi,m=>m.toUpperCase());});
   events.sort((a,b)=>a.date-b.date);
   releasesState.events=events;releasesState.errors=errors;releasesState.sources=sources;
-  renderReleases();try{renderReleasesPage();}catch(e){}try{renderDashSummary();}catch(e){}
+  renderReleases();try{renderReleasesPage();}catch(e){}try{renderDashSummary();}catch(e){}try{renderStateOfPlay();}catch(e){console.error(e);}
 }
 const relEsc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const relSafeUrl=u=>/^https:\/\//i.test(String(u||''))?relEsc(u):'';
@@ -2061,6 +2073,7 @@ function renderDashboard(){
   renderSetPerformance();
   try{renderTaxYear();}catch(e){console.error(e);}
   try{renderDashSummary();}catch(e){console.error(e);}
+  try{renderStateOfPlay();}catch(e){console.error(e);}
   try{renderReleases();}catch(e){console.error(e);}
   try{renderNetTimeline();}catch(e){console.error(e);}
   try{renderSpendVsReturn();}catch(e){console.error(e);}
@@ -2179,6 +2192,80 @@ function renderSalesKpis(){
 }
 
 // ===== Written summary =====
+// ── State of play: a live read-out of today, the budget, the collection, releases and grading picks ──
+function playSalesBetween(a,b){return state.sales.filter(s=>{const d=parseDateToObj(s.date);return d&&d>=a&&d<b;});}
+function playStats(list){return{n:list.length,rev:list.reduce((x,s)=>x+(parseFloat(s.price)||0)+(parseFloat(s.shippingCharged)||0),0),profit:list.reduce((x,s)=>x+calcSaleProfit(s),0),cards:list.reduce((x,s)=>x+(parseInt(s.articleCount)||0),0)};}
+function playDelta(now,then,money=true){
+  if(!then&&!now)return'';const d=now-then;if(Math.abs(d)<0.005)return'<span style="color:var(--muted)">same</span>';
+  const pct=then?` (${d>0?'+':''}${Math.round(d/Math.abs(then)*100)}%)`:'';
+  return`<span class="${d>0?'play-up':'play-down'}">${d>0?'▲':'▼'} ${money?fm(Math.abs(d)):Math.abs(d)}${pct}</span>`;}
+// Value of an item on or before a date, from its price history
+function playValueAt(c,when){
+  const h=(state.itemSnapshots?.[c.id]||[]).map(x=>({d:parseDateToObj(x.date),v:parseFloat(x.value)||0})).filter(x=>x.d&&x.v>0).sort((a,b)=>a.d-b.d);
+  const cur=parseFloat(c.marketValue)||0;const ok=h.filter(x=>cur<=0||x.v>=cur*0.05);
+  const before=ok.filter(x=>x.d<=when);return before.length?before[before.length-1]:(ok.length&&ok[0].d<relToday()?ok[0]:null);}
+function renderStateOfPlay(){
+  const el=document.getElementById('dash-play');if(!el)return;
+  const now=new Date(),t0=new Date(now);t0.setHours(0,0,0,0);const DAY=86400000;
+  const tEnd=new Date(t0.getTime()+DAY),lw0=new Date(t0.getTime()-7*DAY),lwNow=new Date(now.getTime()-7*DAY);
+  const wkStart=new Date(t0);wkStart.setDate(t0.getDate()-((t0.getDay()+6)%7));const lwkStart=new Date(wkStart.getTime()-7*DAY);
+  const today=playStats(playSalesBetween(t0,tEnd)),lastWkDay=playStats(playSalesBetween(lw0,lwNow));
+  const wtd=playStats(playSalesBetween(wkStart,tEnd)),lwtd=playStats(playSalesBetween(lwkStart,lwNow));
+  const dayName=t0.toLocaleDateString('en-GB',{weekday:'long'});
+  const boxes=[];
+  // 1 · Sales today
+  {const lines=[];
+    const todaySales=playSalesBetween(t0,tEnd);
+    const mix={};todaySales.forEach(s=>{const m=saleGameMix(s);Object.entries(m).forEach(([k,v])=>{if(v>0)mix[k]=(mix[k]||0)+v;});});
+    const topGame=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0];
+    lines.push(`vs last ${dayName} by this time: ${lastWkDay.n} sale${lastWkDay.n===1?'':'s'}, ${fm(lastWkDay.profit)} profit → ${playDelta(today.profit,lastWkDay.profit)}`);
+    lines.push(`This week so far: ${wtd.n} sales, ${fm(wtd.profit)} profit vs ${fm(lwtd.profit)} at this point last week ${playDelta(wtd.profit,lwtd.profit)}`);
+    if(topGame)lines.push(`Most sold today: ${({pokemon:'Pokémon',mtg:'MTG',onepiece:'One Piece',dbz:'Dragon Ball Z',riftbound:'Riftbound',yugioh:'Yu-Gi-Oh!',cyberpunk:'Cyberpunk',palworld:'Palworld',gundam:'Gundam',other:'Other'})[topGame[0]]||topGame[0]} (${topGame[1]} card${topGame[1]===1?'':'s'})`);
+    if(!today.n){const last=state.sales.map(s=>parseDateToObj(s.date)).filter(Boolean).sort((a,b)=>b-a)[0];if(last){const d=Math.round((t0-new Date(last.getFullYear(),last.getMonth(),last.getDate()))/DAY);lines.push(`No sales yet today — last one ${d<=0?'today':d===1?'yesterday':d+' days ago'}.`);}}
+    boxes.push(`<div class="play-box"><h4>🛒 Today</h4><div class="big">${today.n} sale${today.n===1?'':'s'} · ${fm(today.profit)} profit</div><div style="color:var(--muted)">${fm(today.rev)} revenue · ${today.cards} card${today.cards===1?'':'s'}</div><ul>${lines.map(l=>`<li>${l}</li>`).join('')}</ul></div>`);}
+  // 2 · Budget
+  try{const st=getCurrentPayPeriodStart(),nx=getNextPayday(st),carry=getBudgetCarry();
+    const spent=budgetSpendBetween(st,null),prof=salesProfitBetween(st,null),left=MONTHLY_BUDGET+prof-carry-spent;
+    const days=Math.max(1,Math.ceil((nx-t0)/DAY));
+    boxes.push(`<div class="play-box"><h4>💷 Budget</h4><div class="big ${left<0?'play-down':''}">${left<0?'Over by '+fm(-left):fm(left)+' left'}</div>
+      <div style="color:var(--muted)">${days} day${days===1?'':'s'} to payday (${nx.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})})</div>
+      <ul><li>Spent ${fm(spent)} this period · sales profit ${fm(prof)}${carry?` · ${fm(carry)} carried in`:''}</li>${left>0?`<li>About ${fm(left/days)} a day until payday</li>`:''}</ul></div>`);}catch(e){}
+  // 3 · Collection
+  {const wk=new Date(t0.getTime()-7*DAY);let nowV=0,thenV=0,counted=0;const moves=[];
+    (state.collection||[]).forEach(c=>{const cur=parseFloat(c.marketValue)||0;nowV+=cur;const p=playValueAt(c,wk);
+      if(p){thenV+=p.v;counted++;const d=cur-p.v;if(Math.abs(d)>=0.5)moves.push({c,d,pct:p.v?d/p.v*100:0});}else thenV+=cur;});
+    const snaps=(state.snapshots||[]).map(x=>({d:parseDateToObj(x.Date),v:parseFloat(x.TotalMarket)||0})).filter(x=>x.d&&x.v>0).sort((a,b)=>a.d-b.d);
+    const lastImport=snaps.length?snaps[snaps.length-1].d:null;
+    const up=moves.filter(m=>m.d>0).sort((a,b)=>b.d-a.d).slice(0,3),down=moves.filter(m=>m.d<0).sort((a,b)=>a.d-b.d).slice(0,2);
+    const nm=c=>relEsc(String(c.name).replace(/\s*\(x\d+\)$/,''));
+    const lines=[...up.map(m=>`<span class="play-up">▲ ${fm(m.d)}</span> ${nm(m.c)} <span style="color:var(--muted)">(${m.pct>0?'+':''}${m.pct.toFixed(0)}%)</span>`),...down.map(m=>`<span class="play-down">▼ ${fm(-m.d)}</span> ${nm(m.c)} <span style="color:var(--muted)">(${m.pct.toFixed(0)}%)</span>`)];
+    const stale=lastImport&&(t0-lastImport)/DAY>=7;
+    boxes.push(`<div class="play-box"><h4>📈 Collection · last 7 days</h4><div class="big">${fm(nowV)} ${counted?playDelta(nowV,thenV):''}</div>
+      <div style="color:var(--muted)">${lastImport?`Prices from your Collectr import on ${lastImport.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`:'No Collectr import yet'}${stale?' — <b style="color:var(--text)">worth re-importing</b>':''}</div>
+      ${lines.length?`<ul>${lines.map(l=>`<li>${l}</li>`).join('')}</ul>`:`<div style="margin-top:4px;color:var(--muted)">No price changes in the last week${counted?'':' — needs two imports a few days apart'}.</div>`}</div>`);}
+  // 4 · Releases
+  {const ev=(releasesState.events||[]).filter(e=>e.mine&&e.date>=relToday()&&e.date-relToday()<=14*DAY);
+    const byDay={};ev.forEach(e=>{const k=e.game+'|'+e.date.getTime();(byDay[k]=byDay[k]||[]).push(e);});
+    const rows=Object.values(byDay).sort((a,b)=>a[0].date-b[0].date).slice(0,4).map(g=>{const e=g.slice().sort((a,b)=>relRank(a)-relRank(b))[0],n=relDays(e.date);
+      return`<li><b style="color:${e.color}">${e.game}</b> ${relEsc(e.title)}${g.length>1?` +${g.length-1}`:''} — <b>${relWhen(n)}</b> <span style="color:var(--muted)">(${e.date.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})})</span></li>`;});
+    const tip=ev.length?'List older stock from these sets now, before the new set pulls buyers away.':'';
+    boxes.push(`<div class="play-box"><h4>📅 Releases · next 2 weeks</h4>${releasesState.events===null?'<div style="color:var(--muted)">Loading…</div>':rows.length?`<ul style="padding-left:16px">${rows.join('')}</ul>${tip?`<div style="color:var(--muted);margin-top:4px">${tip}</div>`:''}`:'<div style="color:var(--muted)">Nothing for your games in the next 2 weeks.</div>'}
+      <div style="margin-top:4px"><a href="#" onclick="event.preventDefault();showPage('releases')">Full calendar →</a></div></div>`);}
+  // 5 · Grading picks: raw singles whose price is climbing and isn't already checked
+  {const since=new Date(t0.getTime()-30*DAY);const checked=new Set((state.gradingChecks||[]).flatMap(c=>[c.collectionId,String(c.name||'').toLowerCase().trim()]).filter(Boolean));
+    const picks=(state.collection||[]).filter(c=>c.type==='single'&&!gradeInfo(c)&&!checked.has(c.id)&&!checked.has(String(c.name).replace(/\s*\(x\d+\)$/,'').toLowerCase().trim()))
+      .map(c=>{const cur=parseFloat(c.marketValue)||0,p=playValueAt(c,since);return{c,cur,p,d:p?cur-p.v:0,pct:p&&p.v?(cur-p.v)/p.v*100:0};})
+      .filter(x=>x.cur>=15&&x.p&&x.d>=2&&x.pct>=5).sort((a,b)=>b.d-a.d).slice(0,4);
+    const rec=(state.gradingChecks||[]).filter(c=>{try{return psaEvaluate(c).rec;}catch(e){return false;}}).length;
+    const toSub=(state.gradingChecks||[]).filter(c=>c.status==='To submit').length;
+    boxes.push(`<div class="play-box"><h4>🔍 Grading · what to check next</h4>
+      ${picks.length?`<div style="color:var(--muted)">Raw singles £15+ rising over 30 days, not measured yet:</div><ul>${picks.map(x=>`<li><a href="#" onclick="event.preventDefault();showPage('psa-check');psaPickCollection('${x.c.id}')">${relEsc(String(x.c.name).replace(/\s*\(x\d+\)$/,''))}</a> ${fm(x.cur)} <span class="play-up">▲ ${x.pct.toFixed(0)}%</span></li>`).join('')}</ul>`
+        :'<div style="color:var(--muted)">No raw singles rising enough to flag (needs £15+ and up 5% over 30 days).</div>'}
+      ${rec||toSub?`<div style="margin-top:4px">${rec?`<a href="#" onclick="event.preventDefault();psaListFilter='rec';showPage('psa-check')">★ ${rec} recommended to send</a>`:''}${rec&&toSub?' · ':''}${toSub?`<a href="#" onclick="event.preventDefault();psaListFilter='To submit';showPage('psa-check')">${toSub} marked to submit</a>`:''}</div>`:''}</div>`);}
+  el.innerHTML=`<div class="play"><div class="play-head"><b>State of play</b><span style="font-size:11.5px;color:var(--muted)">${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})} · ${now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} <a href="#" onclick="event.preventDefault();renderStateOfPlay()" title="Refresh" style="margin-left:6px;color:var(--muted);text-decoration:none">↻</a></span></div>
+    <div class="play-grid">${boxes.join('')}</div></div>`;
+}
+setInterval(()=>{if(document.getElementById('page-dashboard')?.classList.contains('active'))try{renderStateOfPlay();}catch(e){}},5*60*1000);
 function renderDashSummary(){
   const el=document.getElementById('dash-summary');if(!el)return;
   const DAY=86400000,now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
