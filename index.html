@@ -385,7 +385,7 @@ tr:hover td{background:var(--surface2)}
     </div>
     <div class="sidebar-footer">
       <div class="sync-status" id="sync-status">Connected to Google Sheets</div>
-      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 30 Nov 2026f</span>
+      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 4 Dec 2026</span>
       <button class="btn sm" onclick="syncNow()"><i class="ti ti-refresh"></i> Sync now</button>
       <button class="btn sm" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
       <button class="btn sm" onclick="lockTracker()" title="Forget the passcode and clear saved data on this device"><i class="ti ti-lock"></i> Lock</button>
@@ -608,6 +608,7 @@ tr:hover td{background:var(--surface2)}
           <div class="pkg-item gq-panel" onclick="gqIncrement('gq-mtg')" style="cursor:pointer"><label style="pointer-events:none">MTG Other</label><input type="number" min="0" value="0" id="gq-mtg" oninput="updateSalePreview()" onclick="event.stopPropagation()"></div>
           <div class="pkg-item gq-panel" onclick="gqIncrement('gq-pokemon')" style="cursor:pointer"><label style="pointer-events:none">Pokémon</label><input type="number" min="0" value="0" id="gq-pokemon" oninput="updateSalePreview()" onclick="event.stopPropagation()"></div>
           <div class="pkg-item gq-panel" onclick="gqIncrement('gq-pokemon_jp')" style="cursor:pointer"><label style="pointer-events:none">Pokémon JP</label><input type="number" min="0" value="0" id="gq-pokemon_jp" oninput="updateSalePreview()" onclick="event.stopPropagation()"></div>
+          <div class="pkg-item gq-panel" onclick="gqIncrement('gq-pokemon_cn')" style="cursor:pointer"><label style="pointer-events:none">Pokémon CN</label><input type="number" min="0" value="0" id="gq-pokemon_cn" oninput="updateSalePreview()" onclick="event.stopPropagation()"></div>
           <div class="pkg-item gq-panel" onclick="gqIncrement('gq-onepiece')" style="cursor:pointer"><label style="pointer-events:none">One Piece</label><input type="number" min="0" value="0" id="gq-onepiece" oninput="updateSalePreview()" onclick="event.stopPropagation()"></div>
           <div class="pkg-item gq-panel" onclick="gqIncrement('gq-dbz')" style="cursor:pointer"><label style="pointer-events:none">Dragon Ball Z</label><input type="number" min="0" value="0" id="gq-dbz" oninput="updateSalePreview()" onclick="event.stopPropagation()"></div>
           <div class="pkg-item gq-panel" onclick="gqIncrement('gq-riftbound')" style="cursor:pointer"><label style="pointer-events:none">Riftbound</label><input type="number" min="0" value="0" id="gq-riftbound" oninput="updateSalePreview()" onclick="event.stopPropagation()"></div>
@@ -659,7 +660,7 @@ tr:hover td{background:var(--surface2)}
           <div class="form-group">
             <label style="font-size:11px">Category</label>
             <select id="p-category" style="width:100%;padding:5px 8px;font-size:13px">
-              <option value="pokemon">Pokémon</option><option value="pokemon_jp">Pokémon (JP)</option><option value="mtg">MTG</option>
+              <option value="pokemon">Pokémon</option><option value="pokemon_jp">Pokémon (JP)</option><option value="pokemon_cn">Pokémon (CN)</option><option value="mtg">MTG</option>
               <option value="onepiece">One Piece</option><option value="dbz">Dragon Ball Z</option>
               <option value="riftbound">Riftbound</option><option value="yugioh">Yu-Gi-Oh!</option><option value="cyberpunk">Cyberpunk</option><option value="palworld">Palworld</option><option value="gundam">Gundam</option><option value="marvel">Marvel</option>
               <option value="grading">Grading service</option><option value="supplies">Supplies</option><option value="equipment">Equipment</option>
@@ -714,6 +715,7 @@ tr:hover td{background:var(--surface2)}
         <div style="width:1px;height:16px;background:var(--border)"></div>
         <button class="tab" onclick="showPurchaseTab('pokemon')" id="ptab-pokemon">Pokémon</button>
         <button class="tab" onclick="showPurchaseTab('pokemon_jp')" id="ptab-pokemon_jp">Pokémon (JP)</button>
+        <button class="tab" onclick="showPurchaseTab('pokemon_cn')" id="ptab-pokemon_cn">Pokémon (CN)</button>
         <button class="tab" onclick="showPurchaseTab('mtg')" id="ptab-mtg">MTG</button>
         <button class="tab" onclick="showPurchaseTab('onepiece')" id="ptab-onepiece">One Piece</button>
         <button class="tab" onclick="showPurchaseTab('dbz')" id="ptab-dbz">DBZ</button>
@@ -789,6 +791,7 @@ tr:hover td{background:var(--surface2)}
           <button class="btn sm active-snap" id="movers-tcg-all" onclick="setMoversTcg('all')">All</button>
           <button class="btn sm" id="movers-tcg-pokemon" onclick="setMoversTcg('pokemon')">Pokémon</button>
           <button class="btn sm" id="movers-tcg-pokemon_jp" onclick="setMoversTcg('pokemon_jp')">Pokémon (JP)</button>
+          <button class="btn sm" id="movers-tcg-pokemon_cn" onclick="setMoversTcg('pokemon_cn')">Pokémon (CN)</button>
           <button class="btn sm" id="movers-tcg-mtg" onclick="setMoversTcg('mtg')">MTG</button>
           <button class="btn sm" id="movers-tcg-onepiece" onclick="setMoversTcg('onepiece')">One Piece</button>
           <button class="btn sm" id="movers-tcg-dbz" onclick="setMoversTcg('dbz')">DBZ</button>
@@ -830,7 +833,7 @@ tr:hover td{background:var(--surface2)}
           </div>
           <div class="form-group"><label style="font-size:11px">Game / category</label>
             <select id="ci-game" style="width:100%;padding:5px 8px;font-size:13px">
-              <option value="pokemon">Pokémon</option><option value="pokemon_jp">Pokémon (JP)</option><option value="mtg">MTG</option>
+              <option value="pokemon">Pokémon</option><option value="pokemon_jp">Pokémon (JP)</option><option value="pokemon_cn">Pokémon (CN)</option><option value="mtg">MTG</option>
               <option value="onepiece">One Piece</option><option value="dbz">Dragon Ball Z</option>
               <option value="riftbound">Riftbound</option><option value="yugioh">Yu-Gi-Oh!</option><option value="cyberpunk">Cyberpunk</option><option value="palworld">Palworld</option><option value="gundam">Gundam</option><option value="marvel">Marvel</option>
               <option value="other">Other</option>
@@ -958,8 +961,8 @@ tr:hover td{background:var(--surface2)}
 
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbych_44YhqvkW1U3YGqR6MTSzf-H4mbacany9X2xHr233vKXFw7k2WpARmhl56gTlje/exec';
-const CAT_LABELS = {pokemon:'Pokémon',pokemon_jp:'Pokémon (JP)',mtg:'MTG',onepiece:'One Piece',dbz:'Dragon Ball Z',riftbound:'Riftbound',yugioh:'Yu-Gi-Oh!',cyberpunk:'Cyberpunk',palworld:'Palworld',gundam:'Gundam',marvel:'Marvel',grading:'Grading service',supplies:'Supplies',equipment:'Equipment',other:'Other'};
-const CAT_COLORS = {grading:'#A16207',pokemon_jp:'#60A5FA',gundam:'#64748B',palworld:'#EC4899',cyberpunk:'#E8B84B',pokemon:'#185FA5',mtg:'#534AB7',onepiece:'#D85A30',marvel:'#A32D2D',supplies:'#1D9E75',equipment:'#7a7874',other:'#BA7517'};
+const CAT_LABELS = {pokemon:'Pokémon',pokemon_jp:'Pokémon (JP)',pokemon_cn:'Pokémon (CN)',mtg:'MTG',onepiece:'One Piece',dbz:'Dragon Ball Z',riftbound:'Riftbound',yugioh:'Yu-Gi-Oh!',cyberpunk:'Cyberpunk',palworld:'Palworld',gundam:'Gundam',marvel:'Marvel',grading:'Grading service',supplies:'Supplies',equipment:'Equipment',other:'Other'};
+const CAT_COLORS = {grading:'#A16207',pokemon_jp:'#60A5FA',pokemon_cn:'#93C5FD',gundam:'#64748B',palworld:'#EC4899',cyberpunk:'#E8B84B',pokemon:'#185FA5',mtg:'#534AB7',onepiece:'#D85A30',marvel:'#A32D2D',supplies:'#1D9E75',equipment:'#7a7874',other:'#BA7517'};
 const GAME_LABELS = {pokemon:'Pokémon',mtg:'MTG',onepiece:'One Piece',marvel:'Marvel',other:'Other'};;
 
 const DEFAULTS = {
@@ -1049,7 +1052,7 @@ async function loadFromSheets(){
           actualCommission:(()=>{const i=ci('actualcommission');return i>=0&&r[i]!==undefined&&r[i]!==''?parseFloat(r[i]):null;})(),
           promotedFee:f('promotedfee'),
           gameQty:{
-            pokemon:g('pokemonqty'),pokemon_jp:g('pokemonjpqty'),mtg:g('mtgqty'),onepiece:g('onepieceqty'),
+            pokemon:g('pokemonqty'),pokemon_jp:g('pokemonjpqty'),pokemon_cn:g('pokemoncnqty'),mtg:g('mtgqty'),onepiece:g('onepieceqty'),
             marvel:g('marvelqty'),other:g('otherqty'),dbz:g('dbzqty'),
             riftbound:g('riftboundqty'),mtg_hobbit:g('mtghobbitqty'),
             mtg_avatar_tla:g('mtgavatartlaqty'),mtg_avatar_tle:g('mtgavatartleqty'),
@@ -1140,7 +1143,7 @@ function scheduleSave(sheetName){saveQueue[sheetName]=true;clearTimeout(saveTime
 async function flushSaves(){
   const sheets=Object.keys(saveQueue);saveQueue={};
   for(const sheet of sheets){
-    if(sheet==='Sales') await saveSheetData('Sales',['Date','Item','Platform','Price','ShippingCharged','PostageCost','Packaging','ArticleCount','ActualCommission','PromotedFee','PokemonQty','MTGQty','OnePieceQty','MarvelQty','OtherQty','DBZQty','RiftboundQty','MTGHobbitQty','MTGAvatarTLAQty','MTGAvatarTLEQty','MTGStrixhavenQty','MTGMarvelQty','MTGFFQty','BuyerUsername','YugiohQty','CyberpunkQty','MTGRealityFractureQty','PalworldQty','GundamQty','GradedQty','PokemonJPQty','MTGStarTrekQty'],state.sales.map(s=>[s.date,s.item,s.platform,s.price,s.shippingCharged||0,s.postageCost,JSON.stringify(s.packaging||[]),s.articleCount||1,s.actualCommission!==null&&s.actualCommission!==undefined?s.actualCommission:'',s.promotedFee||0,(s.gameQty?.pokemon||0),(s.gameQty?.mtg||0),(s.gameQty?.onepiece||0),(s.gameQty?.marvel||0),(s.gameQty?.other||0),(s.gameQty?.dbz||0),(s.gameQty?.riftbound||0),(s.gameQty?.mtg_hobbit||0),(s.gameQty?.mtg_avatar_tla||0),(s.gameQty?.mtg_avatar_tle||0),(s.gameQty?.mtg_strixhaven||0),(s.gameQty?.mtg_marvel||0),(s.gameQty?.mtg_ff||0),s.username||'',(s.gameQty?.yugioh||0),(s.gameQty?.cyberpunk||0),(s.gameQty?.mtg_fra||0),(s.gameQty?.palworld||0),(s.gameQty?.gundam||0),(s.gradedQty||0),(s.gameQty?.pokemon_jp||0),(s.gameQty?.mtg_startrek||0)]));
+    if(sheet==='Sales') await saveSheetData('Sales',['Date','Item','Platform','Price','ShippingCharged','PostageCost','Packaging','ArticleCount','ActualCommission','PromotedFee','PokemonQty','MTGQty','OnePieceQty','MarvelQty','OtherQty','DBZQty','RiftboundQty','MTGHobbitQty','MTGAvatarTLAQty','MTGAvatarTLEQty','MTGStrixhavenQty','MTGMarvelQty','MTGFFQty','BuyerUsername','YugiohQty','CyberpunkQty','MTGRealityFractureQty','PalworldQty','GundamQty','GradedQty','PokemonJPQty','MTGStarTrekQty','PokemonCNQty'],state.sales.map(s=>[s.date,s.item,s.platform,s.price,s.shippingCharged||0,s.postageCost,JSON.stringify(s.packaging||[]),s.articleCount||1,s.actualCommission!==null&&s.actualCommission!==undefined?s.actualCommission:'',s.promotedFee||0,(s.gameQty?.pokemon||0),(s.gameQty?.mtg||0),(s.gameQty?.onepiece||0),(s.gameQty?.marvel||0),(s.gameQty?.other||0),(s.gameQty?.dbz||0),(s.gameQty?.riftbound||0),(s.gameQty?.mtg_hobbit||0),(s.gameQty?.mtg_avatar_tla||0),(s.gameQty?.mtg_avatar_tle||0),(s.gameQty?.mtg_strixhaven||0),(s.gameQty?.mtg_marvel||0),(s.gameQty?.mtg_ff||0),s.username||'',(s.gameQty?.yugioh||0),(s.gameQty?.cyberpunk||0),(s.gameQty?.mtg_fra||0),(s.gameQty?.palworld||0),(s.gameQty?.gundam||0),(s.gradedQty||0),(s.gameQty?.pokemon_jp||0),(s.gameQty?.mtg_startrek||0),(s.gameQty?.pokemon_cn||0)]));
     if(sheet==='Purchases') await saveSheetData('Purchases',['Date','Description','Category','Amount','Supplier','Set'],state.purchases.map(p=>[p.date,p.description,p.category,p.amount,p.supplier||'',p.set||'']));
     if(sheet==='Collection') await saveSheetData('Collection',['ID','Name','Type','Game','Status','Set','CN','Cost','MarketValue','PriceUrl','Notes','Added','Source','CardSet'],state.collection.map(c=>[c.id,c.name,c.type,c.game,c.status,c.set||'',c.cn||'',c.cost,c.marketValue,c.priceUrl||'',c.notes||'',c.added||'',c.source||'',c.cardSet||'']));
     if(sheet==='GradingChecks') await saveSheetData('GradingChecks',PSA_COLS,(state.gradingChecks||[]).map(c=>PSA_COLS.map(k=>c[PSA_KEY[k]]??'')));
@@ -1824,7 +1827,7 @@ function showSaleToast(sale, profit, articleCount, invMsg){
 
   // Game breakdown tips
   const gq=sale.gameQty||{};
-  const GLABELS={pokemon:'Pokémon',pokemon_jp:'Pokémon (JP)',mtg:'MTG',onepiece:'One Piece',dbz:'Dragon Ball Z',riftbound:'Riftbound',yugioh:'Yu-Gi-Oh!',cyberpunk:'Cyberpunk',palworld:'Palworld',gundam:'Gundam',other:'Other',mtg_hobbit:'MTG Hobbit',mtg_avatar_tla:'Avatar TLA',mtg_avatar_tle:'Avatar TLE',mtg_strixhaven:'Strixhaven',mtg_fra:'Reality Fracture',mtg_startrek:'Star Trek',mtg_marvel:'Marvel MTG',mtg_ff:'Final Fantasy'};
+  const GLABELS={pokemon:'Pokémon',pokemon_jp:'Pokémon (JP)',pokemon_cn:'Pokémon (CN)',mtg:'MTG',onepiece:'One Piece',dbz:'Dragon Ball Z',riftbound:'Riftbound',yugioh:'Yu-Gi-Oh!',cyberpunk:'Cyberpunk',palworld:'Palworld',gundam:'Gundam',other:'Other',mtg_hobbit:'MTG Hobbit',mtg_avatar_tla:'Avatar TLA',mtg_avatar_tle:'Avatar TLE',mtg_strixhaven:'Strixhaven',mtg_fra:'Reality Fracture',mtg_startrek:'Star Trek',mtg_marvel:'Marvel MTG',mtg_ff:'Final Fantasy'};
   const topGame=Object.entries(gq).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1])[0];
   if(topGame){
     const gameName=GLABELS[topGame[0]]||topGame[0];
@@ -2300,7 +2303,7 @@ let playCharts=[];
 // Each sale's price and profit shared across its games by card count
 function playSaleSplit(s){const m=saleGameMix(s),tot=Object.values(m).reduce((a,b)=>a+b,0);const pr=calcSaleProfit(s),rev=(parseFloat(s.price)||0);
   if(!tot)return{other:{cards:0,profit:pr,rev,all:rev+(parseFloat(s.shippingCharged)||0)}};const all=rev+(parseFloat(s.shippingCharged)||0);const o={};Object.entries(m).forEach(([k,v])=>{if(v>0)o[k]={cards:v,profit:pr*v/tot,rev:rev*v/tot,all:all*v/tot};});return o;}
-function playPurchaseGame(p){let c=p.category||'other';if(['grading','supplies','equipment'].includes(c))return null;if(c==='pokemon_jp')c='pokemon';if(c==='marvel')c='mtg';return PLAY_GL[c]?c:'other';}
+function playPurchaseGame(p){let c=p.category||'other';if(['grading','supplies','equipment'].includes(c))return null;if(c==='pokemon_jp'||c==='pokemon_cn')c='pokemon';if(c==='marvel')c='mtg';return PLAY_GL[c]?c:'other';}
 function playSpark(vals,color,w=90,h=22){const mx=Math.max(1,...vals),n=vals.length;if(n<2)return'';
   const pts=vals.map((v,i)=>`${(i/(n-1)*w).toFixed(1)},${(h-2-(v/mx)*(h-4)).toFixed(1)}`).join(' ');
   return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${w}" cy="${(h-2-(vals[n-1]/mx)*(h-4)).toFixed(1)}" r="2.4" fill="${color}"/></svg>`;}
@@ -2417,7 +2420,7 @@ function renderStateOfPlay(){
   const gSpend={},gBack={},gHeld={};
   state.purchases.forEach(p=>{const g=playPurchaseGame(p);if(g)gSpend[g]=(gSpend[g]||0)+(parseFloat(p.amount)||0);});
   state.sales.forEach(s=>Object.entries(playSaleSplit(s)).forEach(([k,v])=>{gBack[k]=(gBack[k]||0)+v.profit;}));
-  state.collection.forEach(c=>{let g=collGame(c);if(g==='pokemon_jp')g='pokemon';if(!PLAY_GL[g])g='other';gHeld[g]=(gHeld[g]||0)+(parseFloat(c.marketValue)||0);});
+  state.collection.forEach(c=>{let g=collGame(c);if(g==='pokemon_jp'||g==='pokemon_cn')g='pokemon';if(!PLAY_GL[g])g='other';gHeld[g]=(gHeld[g]||0)+(parseFloat(c.marketValue)||0);});
   const gRows=PLAY_GAMES.map(([k,l,c])=>({k,l,c,a:g30[k]||{cards:0,profit:0,rev:0},b:gp30[k]||{cards:0},sp:gSpend[k]||0,back:gBack[k]||0,held:gHeld[k]||0}))
     .filter(x=>x.a.cards||x.b.cards||x.sp||x.held).sort((x,y)=>y.a.profit-x.a.profit||y.sp-x.sp);
   gRows.forEach(x=>{x.ret=x.sp?(x.back+x.held)/x.sp:null;});
@@ -2601,7 +2604,7 @@ function svrPurchaseKey(p){
   let c=p.category||'other';
   if(c==='supplies'||c==='equipment'||c==='grading')return null;
   if(c==='marvel')c='mtg';
-  if(c==='pokemon_jp')c='pokemon';
+  if(c==='pokemon_jp'||c==='pokemon_cn')c='pokemon';
   return SVR_LBL[c]&&c!=='untagged'?c:'other';
 }
 // Purchases that look like grading fees but are filed under a game
@@ -2628,7 +2631,7 @@ function retagMany(from){
   let cards=0;
   const plan=idxs.map(i=>{const s=state.sales[i];const gq=s.gameQty||{};const q=from==='untagged'?(parseInt(s.articleCount)||1):(gq.other||0);cards+=q;return[s,q];});
   if(!confirm(`Move ${idxs.length} sale${idxs.length===1?'':'s'} (${cards} cards) to ${SVR_LBL[to]||CAT_LABELS[to]}?\n\nThis updates your Sales sheet.`))return;
-  plan.forEach(([s,q])=>{if(!q)return;const gq=s.gameQty||{};gq[to]=(gq[to]||0)+q;if(to==='pokemon_jp')gq.pokemon=(gq.pokemon||0)+q;if(from==='other')gq.other=0;s.gameQty=gq;});
+  plan.forEach(([s,q])=>{if(!q)return;const gq=s.gameQty||{};gq[to]=(gq[to]||0)+q;if(to==='pokemon_jp'||to==='pokemon_cn')gq.pokemon=(gq.pokemon||0)+q;if(from==='other')gq.other=0;s.gameQty=gq;});
   scheduleSave('Sales');
   renderSpendVsReturn();renderGameBreakdown();
   showToast(`Moved ${idxs.length} sales (${cards} cards) to ${SVR_LBL[to]||CAT_LABELS[to]}`);
@@ -2676,13 +2679,14 @@ function renderSpendVsReturn(){
   const keys=Object.keys(SVR_LBL);
   const st={};keys.forEach(k=>st[k]={spent:0,back:0,holding:0,cards:0,sales:[]});
   let overheads=0,gradingSpend=0;
-  const jp={spent:0,back:0,holding:0,cards:0};
+  const jp={spent:0,back:0,holding:0,cards:0},cn={spent:0,back:0,holding:0,cards:0};
   state.purchases.forEach(p=>{
     const amt=parseFloat(p.amount)||0;let c=p.category||'other';
     if(c==='supplies'||c==='equipment'){overheads+=amt;return;}
     if(c==='grading'){gradingSpend+=amt;return;}
     if(c==='marvel')c='mtg';
     if(c==='pokemon_jp'){jp.spent+=amt;c='pokemon';}
+    if(c==='pokemon_cn'){cn.spent+=amt;c='pokemon';}
     (st[c]||st.other).spent+=amt;
   });
   state.sales.forEach((s,idx)=>{
@@ -2692,8 +2696,9 @@ function renderSpendVsReturn(){
     if(!tot){st.untagged.back+=kept;st.untagged.cards+=parseInt(s.articleCount)||1;st.untagged.sales.push({s,idx,q:parseInt(s.articleCount)||1,tot:parseInt(s.articleCount)||1,share:1,kept,moneyIn});return;}
     Object.entries(m).forEach(([g,q])=>{if(!q)return;const share=q/tot;st[g].back+=kept*share;st[g].cards+=q;st[g].sales.push({s,idx,q,tot,share,kept,moneyIn});});
     const jq=(s.gameQty||{}).pokemon_jp||0;if(jq){jp.back+=kept*jq/tot;jp.cards+=jq;}
+    const cq=(s.gameQty||{}).pokemon_cn||0;if(cq){cn.back+=kept*cq/tot;cn.cards+=cq;}
   });
-  state.collection.forEach(c=>{let g=collGame(c);const v=parseFloat(c.marketValue)||0;if(g==='pokemon_jp'){jp.holding+=v;g='pokemon';}(st[g]||st.other).holding+=v;});
+  state.collection.forEach(c=>{let g=collGame(c);const v=parseFloat(c.marketValue)||0;if(g==='pokemon_jp'){jp.holding+=v;g='pokemon';}if(g==='pokemon_cn'){cn.holding+=v;g='pokemon';}(st[g]||st.other).holding+=v;});
   const rows=keys.filter(k=>st[k].spent||st[k].back||st[k].holding||st[k].cards).map(k=>({k,...st[k],total:st[k].back+st[k].holding}))
     .sort((a,b)=>(a.k==='untagged')-(b.k==='untagged')||b.spent-a.spent);
   if(!rows.length){el.innerHTML='<div class="empty">No purchases or sales yet.</div>';return;}
@@ -2705,7 +2710,7 @@ function renderSpendVsReturn(){
   const Gp=gradedPicture();
   const maxV=Math.max(...rows.map(r=>Math.max(r.spent,r.total)),Gp.spent,Gp.total,1);
   const bar=(v,c)=>`<div style="height:6px;background:var(--surface2);border-radius:2px;overflow:hidden"><div style="height:100%;width:${Math.max(0,Math.min(v/maxV*100,100))}%;background:${c}"></div></div>`;
-  const opts=k=>Object.keys(SVR_LBL).filter(g=>g!==k&&g!=='untagged').map(g=>`<option value="${g}">${SVR_LBL[g]}</option>`).join('')+'<option value="pokemon_jp">Pokémon (JP)</option>';
+  const opts=k=>Object.keys(SVR_LBL).filter(g=>g!==k&&g!=='untagged').map(g=>`<option value="${g}">${SVR_LBL[g]}</option>`).join('')+'<option value="pokemon_jp">Pokémon (JP)</option><option value="pokemon_cn">Pokémon (CN)</option>';
   const detail=r=>{
     const all=[...r.sales].sort((a,b)=>(parseDateToObj(b.s.date)||0)-(parseDateToObj(a.s.date)||0));
     const months=[...new Set(all.map(x=>dayKey(x.s.date).slice(0,7)).filter(Boolean))].sort().reverse();
@@ -2743,9 +2748,9 @@ function renderSpendVsReturn(){
         </table></div>`:''}
       </div></td></tr>`;
   };
-  const jpRow=bar=>{const tot=jp.back+jp.holding,p=jp.spent>0?Math.round(tot/jp.spent*100):null;
+  const jpRow=(bar,jp,label)=>{const tot=jp.back+jp.holding,p=jp.spent>0?Math.round(tot/jp.spent*100):null;
     const res=p===null?'<span style="color:var(--green)">all profit</span>':`<span style="color:${p>=100?'var(--green)':p>=75?'#f59e0b':'var(--red)'};font-weight:600">${p}% back${p>=100?' ✓':''}</span>`;
-    return`<tr style="font-size:12px;color:var(--muted)"><td style="padding-left:28px">↳ Japanese</td><td>${jp.cards}</td><td>${fm(jp.spent)}</td><td>${fm(jp.back)}</td><td>${fm(jp.holding)}</td>
+    return`<tr style="font-size:12px;color:var(--muted)"><td style="padding-left:28px">↳ ${label}</td><td>${jp.cards}</td><td>${fm(jp.spent)}</td><td>${fm(jp.back)}</td><td>${fm(jp.holding)}</td>
       <td><div style="display:flex;flex-direction:column;gap:3px;opacity:.7">${bar(jp.spent,'var(--red)')}${bar(tot,'var(--green)')}</div></td><td>${res}</td></tr>`;};
   const G=gradedPicture();
   const gradedRowHtml=bar=>{
@@ -2792,7 +2797,7 @@ function renderSpendVsReturn(){
         <td style="${r.back<0?'color:var(--red)':''}">${fm(r.back)}</td>
         <td style="color:var(--muted)">${fm(r.holding)}</td>
         <td><div style="display:flex;flex-direction:column;gap:3px">${bar(r.spent,'var(--red)')}${bar(r.total,'var(--green)')}</div></td>
-        <td>${verdict(r)}</td></tr>${svrOpen===r.k?detail(r):''}${r.k==='pokemon'&&(jp.spent||jp.cards||jp.holding)?jpRow(bar):''}`).join('')}${gradedRowHtml(bar)}</tbody>
+        <td>${verdict(r)}</td></tr>${svrOpen===r.k?detail(r):''}${r.k==='pokemon'&&(jp.spent||jp.cards||jp.holding)?jpRow(bar,jp,'Japanese'):''}${r.k==='pokemon'&&(cn.spent||cn.cards||cn.holding)?jpRow(bar,cn,'Chinese'):''}`).join('')}${gradedRowHtml(bar)}</tbody>
     </table></div>
     <div style="font-size:11px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--border)">
       Click a row to see exactly what's counted. Graded cards are also included in their game's row above. <span style="color:var(--red)">■</span> spent &nbsp;<span style="color:var(--green)">■</span> back from sales + still holding · "Back" is what you kept after postage, packaging &amp; fees; orders with more than one game are split by number of cards${gradingSpend?` · ${fm(gradingSpend)} on grading service — counted in the Graded cards row, not split by game`:''}${overheads?` · ${fm(overheads)} on supplies &amp; equipment not split by game`:''}
@@ -2828,9 +2833,9 @@ function renderGameBreakdown(){
     });
   });
 
-  const jpS={cards:0,revenue:0,profit:0};
-  state.sales.forEach(s=>{const jq=(s.gameQty||{}).pokemon_jp||0;if(!jq)return;const m=saleGameMix(s);const tot=Object.values(m).reduce((a,b)=>a+b,0)||jq;
-    jpS.cards+=jq;jpS.revenue+=((parseFloat(s.price)||0)+(parseFloat(s.shippingCharged)||0))*jq/tot;jpS.profit+=calcSaleProfit(s)*jq/tot;});
+  const subStats=key=>{const o={cards:0,revenue:0,profit:0};state.sales.forEach(s=>{const jq=(s.gameQty||{})[key]||0;if(!jq)return;const m=saleGameMix(s);const tot=Object.values(m).reduce((a,b)=>a+b,0)||jq;
+    o.cards+=jq;o.revenue+=((parseFloat(s.price)||0)+(parseFloat(s.shippingCharged)||0))*jq/tot;o.profit+=calcSaleProfit(s)*jq/tot;});return o;};
+  const jpS=subStats('pokemon_jp'),cnS=subStats('pokemon_cn');
   const hasData=games.some(g=>stats[g].cards>0);
   const el=document.getElementById('dash-game-breakdown');
   if(!hasData){el.innerHTML='<div class="empty" style="margin-bottom:14px">No game data yet — add game breakdowns when logging sales.</div>';return;}
@@ -2883,7 +2888,7 @@ function renderGameBreakdown(){
           <td>${fm(avgPrice)}</td>
           <td class="${profPerCard>=0?'profit-pos':'profit-neg'}">${profPerCard>=0?'+':''}${fm(profPerCard)}</td>
           <td class="${s.profit>=0?'profit-pos':'profit-neg'}">${s.profit>=0?'+':''}${fm(s.profit)}</td>
-        </tr>${g==='pokemon'&&jpS.cards?`<tr style="font-size:12px;color:var(--muted)"><td style="padding-left:28px">↳ Japanese</td><td>${jpS.cards.toLocaleString()}</td><td>${fm(jpS.revenue/jpS.cards)}</td><td>${fm(jpS.profit/jpS.cards)}</td><td>${jpS.profit>=0?'+':''}${fm(jpS.profit)}</td></tr>`:''}`;
+        </tr>${g==='pokemon'?[['Japanese',jpS],['Chinese',cnS]].filter(([,x])=>x.cards).map(([l,x])=>`<tr style="font-size:12px;color:var(--muted)"><td style="padding-left:28px">↳ ${l}</td><td>${x.cards.toLocaleString()}</td><td>${fm(x.revenue/x.cards)}</td><td>${fm(x.profit/x.cards)}</td><td>${x.profit>=0?'+':''}${fm(x.profit)}</td></tr>`).join(''):''}`;
       }).join('')}</tbody>
     </table>
     ${coverageNote}
@@ -3566,8 +3571,9 @@ function logSale(){
   }
   const packaging=state.packaging.map(p=>({name:p.name,qty:parseInt(document.getElementById('pkg-'+p.name.replace(/\W+/g,'_'))?.value||0)})).filter(p=>p.qty>0);
   const gameQty={
-    pokemon:(parseInt(document.getElementById('gq-pokemon')?.value)||0)+(parseInt(document.getElementById('gq-pokemon_jp')?.value)||0),
+    pokemon:(parseInt(document.getElementById('gq-pokemon')?.value)||0)+(parseInt(document.getElementById('gq-pokemon_jp')?.value)||0)+(parseInt(document.getElementById('gq-pokemon_cn')?.value)||0),
     pokemon_jp:parseInt(document.getElementById('gq-pokemon_jp')?.value)||0,
+    pokemon_cn:parseInt(document.getElementById('gq-pokemon_cn')?.value)||0,
     mtg:(parseInt(document.getElementById('gq-mtg')?.value)||0)+(parseInt(document.getElementById('gq-mtg_avatar_tla')?.value)||0)+(parseInt(document.getElementById('gq-mtg_avatar_tle')?.value)||0)+(parseInt(document.getElementById('gq-mtg_marvel')?.value)||0)+(parseInt(document.getElementById('gq-mtg_strixhaven')?.value)||0)+(parseInt(document.getElementById('gq-mtg_fra')?.value)||0)+(parseInt(document.getElementById('gq-mtg_startrek')?.value)||0)+(parseInt(document.getElementById('gq-mtg_ff')?.value)||0)+(parseInt(document.getElementById('gq-mtg_hobbit')?.value)||0),
     mtg_hobbit:parseInt(document.getElementById('gq-mtg_hobbit')?.value)||0,
     mtg_avatar_tla:parseInt(document.getElementById('gq-mtg_avatar_tla')?.value)||0,
@@ -3605,7 +3611,7 @@ function logSale(){
   const da=document.getElementById('s-dup-alert');if(da)da.style.display='none';const si=document.getElementById('s-item');if(si)si.style.borderColor='';
   const va=document.getElementById('s-vip-alert');if(va)va.style.display='none';
   {const gs=document.getElementById('s-graded-qty');if(gs)gs.value=0;}
-  ['gq-pokemon','gq-pokemon_jp','gq-mtg','gq-mtg_avatar_tla','gq-mtg_avatar_tle','gq-mtg_marvel','gq-mtg_strixhaven','gq-mtg_fra','gq-mtg_startrek','gq-mtg_ff','gq-mtg_hobbit','gq-onepiece','gq-dbz','gq-riftbound','gq-yugioh','gq-cyberpunk','gq-palworld','gq-gundam','gq-other'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=0;});
+  ['gq-pokemon','gq-pokemon_jp','gq-pokemon_cn','gq-mtg','gq-mtg_avatar_tla','gq-mtg_avatar_tle','gq-mtg_marvel','gq-mtg_strixhaven','gq-mtg_fra','gq-mtg_startrek','gq-mtg_ff','gq-mtg_hobbit','gq-onepiece','gq-dbz','gq-riftbound','gq-yugioh','gq-cyberpunk','gq-palworld','gq-gundam','gq-other'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=0;});
   syncArticleCount();
   const defaults={'Thermal label':1,'Promotional sticker':1,'A6 envelope':1};
   state.packaging.forEach(p=>{const inp=document.getElementById('pkg-'+p.name.replace(/\W+/g,'_'));if(inp)inp.value=pkgDefault(p.name);});
@@ -3923,14 +3929,14 @@ function pkgIncrement(id){
 }
 
 // ── Game breakdown layout: your 4 most-sold games as big tiles, the rest tucked under "More games" ──
-const GQ_COLORS={pokemon:'#185FA5',pokemon_jp:'#2B7BC8',mtg:'#534AB7',onepiece:'#D85A30',cyberpunk:'#B8860B',gundam:'#0F766E',dbz:'#C2410C',riftbound:'#7C3AED',yugioh:'#A16207',palworld:'#059669',other:'#6B7280'};
+const GQ_COLORS={pokemon:'#185FA5',pokemon_jp:'#2B7BC8',pokemon_cn:'#4A90D9',mtg:'#534AB7',onepiece:'#D85A30',cyberpunk:'#B8860B',gundam:'#0F766E',dbz:'#C2410C',riftbound:'#7C3AED',yugioh:'#A16207',palworld:'#059669',other:'#6B7280'};
 const gqColor=k=>GQ_COLORS[k]||(k.startsWith('mtg_')?'#534AB7':'#6B7280');
 let gqMoreOpen=false;
 function gqUsage(days=90){
   const from=Date.now()-days*86400000,use={};
   (state.sales||[]).forEach(s=>{const d=parseDateToObj(s.date);if(!d||d<from)return;const q=s.gameQty||{};
     Object.keys(q).forEach(k=>{let v=parseInt(q[k])||0;
-      if(k==='pokemon')v-=parseInt(q.pokemon_jp)||0;               // Pokémon includes JP
+      if(k==='pokemon')v-=(parseInt(q.pokemon_jp)||0)+(parseInt(q.pokemon_cn)||0); // Pokémon includes JP and CN
       if(k==='mtg')v-=Object.keys(q).filter(x=>x.startsWith('mtg_')).reduce((a,x)=>a+(parseInt(q[x])||0),0); // MTG includes its sets
       if(v>0)use[k]=(use[k]||0)+v;});});
   return use;
@@ -4583,7 +4589,7 @@ function syncArticleCount(){
 }
 
 function getTotalGameQty(){
-  const ids=['gq-mtg_avatar_tla','gq-mtg_avatar_tle','gq-mtg_strixhaven','gq-mtg_fra','gq-mtg_startrek','gq-mtg_marvel','gq-mtg_ff','gq-mtg_hobbit','gq-mtg','gq-pokemon','gq-pokemon_jp','gq-onepiece','gq-dbz','gq-riftbound','gq-yugioh','gq-cyberpunk','gq-palworld','gq-gundam','gq-other'];
+  const ids=['gq-mtg_avatar_tla','gq-mtg_avatar_tle','gq-mtg_strixhaven','gq-mtg_fra','gq-mtg_startrek','gq-mtg_marvel','gq-mtg_ff','gq-mtg_hobbit','gq-mtg','gq-pokemon','gq-pokemon_jp','gq-pokemon_cn','gq-onepiece','gq-dbz','gq-riftbound','gq-yugioh','gq-cyberpunk','gq-palworld','gq-gundam','gq-other'];
   return ids.reduce((a,id)=>{const el=document.getElementById(id);return a+(parseInt(el?.value)||0);},0);
 }
 
@@ -4670,7 +4676,7 @@ function renderBudgetBreakdown(){
 
   // Return from top category: sales profit attributed to that game
   const catKey=topCat?.[0];
-  const GAME_MAP={pokemon_jp:'pokemon_jp',pokemon:'pokemon',mtg:'mtg',onepiece:'onepiece',dbz:'dbz',riftbound:'riftbound',yugioh:'yugioh',marvel:'marvel'};
+  const GAME_MAP={pokemon_jp:'pokemon_jp',pokemon_cn:'pokemon_cn',pokemon:'pokemon',mtg:'mtg',onepiece:'onepiece',dbz:'dbz',riftbound:'riftbound',yugioh:'yugioh',marvel:'marvel'};
   let catReturn=null;
   if(catKey&&GAME_MAP[catKey]){
     let profit=0;
@@ -4680,7 +4686,7 @@ function renderBudgetBreakdown(){
       const mix=saleGameMix(s);
       const total=Object.values(mix).reduce((a,b)=>a+(b||0),0);
       if(!total) return;
-      const gameQty=catKey==='pokemon_jp'?((s.gameQty||{}).pokemon_jp||0):(mix[catKey==='marvel'?'mtg':catKey]||0);
+      const gameQty=(catKey==='pokemon_jp'||catKey==='pokemon_cn')?((s.gameQty||{})[catKey]||0):(mix[catKey==='marvel'?'mtg':catKey]||0);
       if(!gameQty) return;
       profit+=calcSaleProfit(s)*(gameQty/total);
     });
@@ -4742,7 +4748,7 @@ function renderBudgetBreakdown(){
 function showPurchaseTab(cat){purchaseTab=cat;document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById('ptab-'+cat).classList.add('active');renderPurchasesTable(cat);}
 function renderPurchasesTable(cat){
   const tbody=document.getElementById('purchases-tbody');
-  const list=cat==='all'?[...state.purchases].reverse():[...state.purchases].filter(p=>p.category===cat||(cat==='pokemon'&&p.category==='pokemon_jp')).reverse();
+  const list=cat==='all'?[...state.purchases].reverse():[...state.purchases].filter(p=>p.category===cat||(cat==='pokemon'&&(p.category==='pokemon_jp'||p.category==='pokemon_cn'))).reverse();
   if(!list.length){tbody.innerHTML='<tr><td colspan="6" class="empty">No purchases here yet.</td></tr>';return;}
   tbody.innerHTML=list.map(p=>{const realIdx=state.purchases.indexOf(p);return`<tr><td>${fd(p.date)}</td><td>${p.description||'—'}</td><td><select title="Change category" onchange="setPurchaseCategory(${realIdx},this.value)" style="font-size:12px;padding:2px 4px;border-radius:var(--radius-sm)">${Object.entries(CAT_LABELS).map(([k,l])=>`<option value="${k}" ${(p.category||'other')===k?'selected':''}>${l}</option>`).join('')}</select></td><td>${p.supplier||'—'}</td><td>${fm(p.amount)}</td><td><button class="btn sm danger" onclick="deletePurchase(${realIdx})"><i class="ti ti-trash"></i></button></td></tr>`;}).join('');
 }
@@ -4793,7 +4799,7 @@ let moverCharts={};
 
 function setMoversTcg(t){
   moversTcg=t;
-  ['all','pokemon','pokemon_jp','mtg','onepiece','dbz','riftbound','yugioh','cyberpunk','palworld','gundam'].forEach(k=>{
+  ['all','pokemon','pokemon_jp','pokemon_cn','mtg','onepiece','dbz','riftbound','yugioh','cyberpunk','palworld','gundam'].forEach(k=>{
     const el=document.getElementById('movers-tcg-'+k);
     if(el) el.className='btn sm'+(k===t?' active-snap':'');
   });
@@ -4842,7 +4848,7 @@ function renderMoversPage(){
 
   let filtered=items.filter(c=>{
     if(search&&!c.name.toLowerCase().includes(search)) return false;
-    if(moversTcg!=='all'&&(c.game||'')!==moversTcg&&!(moversTcg==='pokemon'&&c.game==='pokemon_jp')) return false;
+    if(moversTcg!=='all'&&(c.game||'')!==moversTcg&&!(moversTcg==='pokemon'&&(c.game==='pokemon_jp'||c.game==='pokemon_cn'))) return false;
     if(moversFilter==='gains') return c.absChange!==null&&c.absChange>0;
     if(moversFilter==='losses') return c.absChange!==null&&c.absChange<0;
     if(moversFilter==='history') return c.hasHistory;
@@ -5201,7 +5207,7 @@ function importCollectrCsv(input){
 
       function mapGame(cat,port){
         const c=String(cat).toLowerCase(),p=String(port).toLowerCase();
-        if(c.includes('pokemon')) return (c.includes('japan')||/\bjp\b|japanese/.test(p))?'pokemon_jp':'pokemon';
+        if(c.includes('pokemon')) return (c.includes('chinese')||/\bcn\b|chinese|simplified|traditional/.test(p))?'pokemon_cn':(c.includes('japan')||/\bjp\b|japanese/.test(p))?'pokemon_jp':'pokemon';
         if(c.includes('one piece')) return 'onepiece';
         if(c.includes('palworld')) return 'palworld';
         if(c.includes('gundam')) return 'gundam';
