@@ -377,6 +377,8 @@ tr:hover td{background:var(--surface2)}
         <button class="nav-btn" onclick="showPage('psa-check')" id="nav-psa-check"><i class="ti ti-ruler-measure"></i> PSA check</button>
         <button class="nav-btn nav-btn-action" onclick="document.getElementById('collectr-csv-input').click()"><i class="ti ti-upload"></i> Import Collectr CSV</button>
         <input type="file" id="collectr-csv-input" accept=".csv" style="display:none" onchange="importCollectrCsv(this)">
+        <button class="nav-btn nav-btn-action" onclick="document.getElementById('cardladder-csv-input').click()" title="Graded cards — prices from real sales"><i class="ti ti-certificate"></i> Import Card Ladder CSV</button>
+        <input type="file" id="cardladder-csv-input" accept=".csv" style="display:none" onchange="importCardLadderCsv(this)">
         <button class="nav-btn nav-btn-action" onclick="showPage('add-item')" id="nav-add-item" title="For things Collectr doesn't have yet"><i class="ti ti-pencil-plus"></i> Add item by hand</button>
         <button class="nav-btn" onclick="toggleInventoryInput()" id="nav-inventory-btn"><i class="ti ti-building-store"></i> Inventory value</button>
         <div id="nav-inventory-panel" style="display:none;padding:4px 10px 8px">
@@ -401,7 +403,7 @@ tr:hover td{background:var(--surface2)}
     </div>
     <div class="sidebar-footer">
       <div class="sync-status" id="sync-status">Connected to Google Sheets</div>
-      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 7 Dec 2026b</span>
+      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 7 Dec 2026c</span>
       <button class="btn sm" onclick="syncNow()"><i class="ti ti-refresh"></i> Sync now</button>
       <button class="btn sm" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
       <button class="btn sm" onclick="lockTracker()" title="Forget the passcode and clear saved data on this device"><i class="ti ti-lock"></i> Lock</button>
@@ -935,6 +937,10 @@ tr:hover td{background:var(--surface2)}
         <div class="settings-row"><label>Other fee (%)</label><input type="number" id="set-ot" step="0.1" onchange="saveSettings()"></div>
       </div>
       <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Card Ladder import</div>
+        <div class="settings-row"><label>Card Ladder values are in</label><select id="set-cl-cur" onchange="state.settings.clCurrency=this.value;scheduleSave('Settings')"><option value="USD">US dollars — convert to £</option><option value="GBP">Pounds — use as they are</option></select></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
         <div class="card-title">Packaging unit costs (£)</div>
         <div id="pkg-settings"></div>
         <div class="add-row">
@@ -1067,9 +1073,9 @@ async function loadFromSheets(){
       state.purchases=data.Purchases.slice(1).map(r=>({date:r[0],description:r[1],category:r[2],amount:parseFloat(r[3])||0,supplier:r[4]||'',set:r[5]||''})).filter(p=>p.description);
     }
     if(data.Collection&&data.Collection.length>1){
-      state.collection=data.Collection.slice(1).map(r=>({id:r[0],name:r[1],type:r[2],game:r[3],status:r[4],set:r[5]||'',cn:r[6]||'',cost:parseFloat(r[7])||0,marketValue:parseFloat(r[8])||0,priceUrl:r[9]||'',notes:r[10]||'',added:r[11]?dayKey(r[11]):'',source:r[12]||'',cardSet:r[13]||''})).filter(c=>c.name);
+      state.collection=data.Collection.slice(1).map(r=>({id:r[0],name:r[1],type:r[2],game:r[3],status:r[4],set:r[5]||'',cn:r[6]||'',cost:parseFloat(r[7])||0,marketValue:parseFloat(r[8])||0,priceUrl:r[9]||'',notes:r[10]||'',added:r[11]?dayKey(r[11]):'',source:r[12]||'',cardSet:r[13]||'',cert:r[14]?String(r[14]):''})).filter(c=>c.name);
     }
-    if(data.Settings&&data.Settings.length>1){const map={};data.Settings.slice(1).forEach(r=>{if(r[0])map[r[0]]=r[1];});if(map.realisePct!==undefined&&map.realisePct!=='')state.settings.realisePct=parseFloat(map.realisePct)||82;
+    if(data.Settings&&data.Settings.length>1){const map={};data.Settings.slice(1).forEach(r=>{if(r[0])map[r[0]]=r[1];});if(map.realisePct!==undefined&&map.realisePct!=='')state.settings.realisePct=parseFloat(map.realisePct)||82;if(map.clCurrency)state.settings.clCurrency=String(map.clCurrency);
       try{if(map.debts)state.settings.debts=JSON.parse(map.debts);}catch(e){}try{if(map.debtHistory)state.settings.debtHistory=JSON.parse(map.debtHistory);}catch(e){}if(map.cmFee!==undefined)state.settings.cmFee=parseFloat(map.cmFee)||5;if(map.ebFee!==undefined)state.settings.ebFee=parseFloat(map.ebFee)||12;if(map.otFee!==undefined)state.settings.otFee=parseFloat(map.otFee)||0;if(map.inventoryValue!==undefined)state.settings.inventoryValue=parseFloat(map.inventoryValue)||0;try{state.settings.inventoryHistory=map.inventoryHistory?JSON.parse(map.inventoryHistory):[];}catch(e){state.settings.inventoryHistory=[];}try{if(map.releaseFeeds)state.settings.releaseFeeds=JSON.parse(map.releaseFeeds);}catch(e){}}
     if(data.Packaging&&data.Packaging.length>1){state.packaging=data.Packaging.slice(1).map(r=>({name:r[0],cost:parseFloat(r[1])||0})).filter(p=>p.name);}
     if(data.Postage&&data.Postage.length>1){state.postage=data.Postage.slice(1).map(r=>({name:r[0],cost:parseFloat(r[1])||0})).filter(p=>p.name);}
@@ -1143,7 +1149,7 @@ async function flushSaves(){
   for(const sheet of sheets){
     if(sheet==='Sales') await saveSheetData('Sales',['Date','Item','Platform','Price','ShippingCharged','PostageCost','Packaging','ArticleCount','ActualCommission','PromotedFee','PokemonQty','MTGQty','OnePieceQty','MarvelQty','OtherQty','DBZQty','RiftboundQty','MTGHobbitQty','MTGAvatarTLAQty','MTGAvatarTLEQty','MTGStrixhavenQty','MTGMarvelQty','MTGFFQty','BuyerUsername','YugiohQty','CyberpunkQty','MTGRealityFractureQty','PalworldQty','GundamQty','GradedQty','PokemonJPQty','MTGStarTrekQty','PokemonCNQty'],state.sales.map(s=>[s.date,s.item,s.platform,s.price,s.shippingCharged||0,s.postageCost,JSON.stringify(s.packaging||[]),s.articleCount||1,s.actualCommission!==null&&s.actualCommission!==undefined?s.actualCommission:'',s.promotedFee||0,(s.gameQty?.pokemon||0),(s.gameQty?.mtg||0),(s.gameQty?.onepiece||0),(s.gameQty?.marvel||0),(s.gameQty?.other||0),(s.gameQty?.dbz||0),(s.gameQty?.riftbound||0),(s.gameQty?.mtg_hobbit||0),(s.gameQty?.mtg_avatar_tla||0),(s.gameQty?.mtg_avatar_tle||0),(s.gameQty?.mtg_strixhaven||0),(s.gameQty?.mtg_marvel||0),(s.gameQty?.mtg_ff||0),s.username||'',(s.gameQty?.yugioh||0),(s.gameQty?.cyberpunk||0),(s.gameQty?.mtg_fra||0),(s.gameQty?.palworld||0),(s.gameQty?.gundam||0),(s.gradedQty||0),(s.gameQty?.pokemon_jp||0),(s.gameQty?.mtg_startrek||0),(s.gameQty?.pokemon_cn||0)]));
     if(sheet==='Purchases') await saveSheetData('Purchases',['Date','Description','Category','Amount','Supplier','Set'],state.purchases.map(p=>[p.date,p.description,p.category,p.amount,p.supplier||'',p.set||'']));
-    if(sheet==='Collection') await saveSheetData('Collection',['ID','Name','Type','Game','Status','Set','CN','Cost','MarketValue','PriceUrl','Notes','Added','Source','CardSet'],state.collection.map(c=>[c.id,c.name,c.type,c.game,c.status,c.set||'',c.cn||'',c.cost,c.marketValue,c.priceUrl||'',c.notes||'',c.added||'',c.source||'',c.cardSet||'']));
+    if(sheet==='Collection') await saveSheetData('Collection',['ID','Name','Type','Game','Status','Set','CN','Cost','MarketValue','PriceUrl','Notes','Added','Source','CardSet','Cert'],state.collection.map(c=>[c.id,c.name,c.type,c.game,c.status,c.set||'',c.cn||'',c.cost,c.marketValue,c.priceUrl||'',c.notes||'',c.added||'',c.source||'',c.cardSet||'',c.cert||'']));
     if(sheet==='GradingChecks') await saveSheetData('GradingChecks',PSA_COLS,(state.gradingChecks||[]).map(c=>PSA_COLS.map(k=>c[PSA_KEY[k]]??'')));
     if(sheet==='Games') await saveSheetData('Games',['ID','Name','Platform','Condition','Cost','Value','Added'],state.games.map(g=>[g.id,g.name,g.platform,g.condition||'',g.cost,g.value,g.added]));
     if(sheet==='ItemSnapshots'){
@@ -1169,7 +1175,7 @@ async function flushSaves(){
         await saveSheetData('Snapshots',allKeys,dataRows);
       }
     }
-    if(sheet==='Settings') await saveSheetData('Settings',['Key','Value'],[['cmFee',state.settings.cmFee],['ebFee',state.settings.ebFee],['otFee',state.settings.otFee],['inventoryValue',state.settings.inventoryValue||0],['inventoryHistory',JSON.stringify(state.settings.inventoryHistory||[])],['releaseFeeds',JSON.stringify(state.settings.releaseFeeds||DEFAULT_FEEDS)],['realisePct',state.settings.realisePct??82],['debts',JSON.stringify(state.settings.debts||[])],['debtHistory',JSON.stringify(state.settings.debtHistory||[])]]);
+    if(sheet==='Settings') await saveSheetData('Settings',['Key','Value'],[['cmFee',state.settings.cmFee],['ebFee',state.settings.ebFee],['otFee',state.settings.otFee],['inventoryValue',state.settings.inventoryValue||0],['inventoryHistory',JSON.stringify(state.settings.inventoryHistory||[])],['releaseFeeds',JSON.stringify(state.settings.releaseFeeds||DEFAULT_FEEDS)],['realisePct',state.settings.realisePct??82],['clCurrency',state.settings.clCurrency||'USD'],['debts',JSON.stringify(state.settings.debts||[])],['debtHistory',JSON.stringify(state.settings.debtHistory||[])]]);
     if(sheet==='Packaging') await saveSheetData('Packaging',['Name','Cost'],state.packaging.map(p=>[p.name,p.cost]));
     if(sheet==='Postage') await saveSheetData('Postage',['Name','Cost'],state.postage.map(p=>[p.name,p.cost]));
   }
@@ -5021,7 +5027,7 @@ function deleteCollItem(idx){
 // ---- SETTINGS ----
 function renderSettings(){
   const s=state.settings;
-  document.getElementById('set-cm').value=s.cmFee;document.getElementById('set-eb').value=s.ebFee;document.getElementById('set-ot').value=s.otFee;document.getElementById('set-inventory').value=s.inventoryValue||0;
+  document.getElementById('set-cm').value=s.cmFee;{const cl=document.getElementById('set-cl-cur');if(cl)cl.value=s.clCurrency||'USD';}document.getElementById('set-eb').value=s.ebFee;document.getElementById('set-ot').value=s.otFee;document.getElementById('set-inventory').value=s.inventoryValue||0;
   document.getElementById('pkg-settings').innerHTML=state.packaging.map((p,i)=>`<div class="settings-row"><label>${p.name}</label><input type="number" step="0.0001" value="${p.cost.toFixed(4)}" onchange="updatePkgCost(${i},this.value)"><button class="btn sm danger" onclick="removePkg(${i})" style="margin-left:6px"><i class="ti ti-trash"></i></button></div>`).join('');
   document.getElementById('postage-settings').innerHTML=state.postage.map((p,i)=>`<div class="settings-row"><label>${p.name}</label><input type="number" step="0.01" value="${p.cost.toFixed(2)}" onchange="updatePostCost(${i},this.value)"><button class="btn sm danger" onclick="removePost(${i})" style="margin-left:6px"><i class="ti ti-trash"></i></button></div>`).join('');
 }
@@ -5141,6 +5147,71 @@ function importGamesCsv(input){
 function round2(n){return Math.round(n*100)/100;}
 
 // ---- COLLECTR CSV IMPORT ----
+// ── Card Ladder (graded cards, priced from real sales). Updates graded cards only; Collectr items are left alone.
+function clParseCsv(text){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}
+    else if(ch==='"')q=true;else if(ch===','){row.push(f);f='';}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(f);f='';if(row.some(x=>x.trim()!==''))rows.push(row);row=[];}else f+=ch;}
+  row.push(f);if(row.some(x=>x.trim()!==''))rows.push(row);return rows;
+}
+function clGame(cat,set){const c=String(cat).toLowerCase(),s=String(set).toLowerCase();
+  if(c.includes('pokemon'))return /chinese/.test(s)?'pokemon_cn':/japanese/.test(s)?'pokemon_jp':'pokemon';
+  if(c.includes('magic'))return 'mtg';if(c.includes('onepiece')||c.includes('one piece'))return 'onepiece';
+  if(c.includes('dragon'))return 'dbz';if(c.includes('yugioh')||c.includes('yu-gi-oh'))return 'yugioh';if(c.includes('riftbound'))return 'riftbound';return 'other';}
+function clDate(v){const m=String(v||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?`${m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`:today();} // Card Ladder dates are month/day/year
+function importCardLadderCsv(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    try{
+      const rows=clParseCsv(String(e.target.result).replace(/^﻿/,''));
+      if(rows.length<2)throw new Error('The file has no cards in it.');
+      const h=rows[0].map(x=>x.trim().toLowerCase()),col=n=>h.indexOf(n);
+      const need=['card','condition','current value','graded cert #'];const miss=need.filter(n=>col(n)<0);
+      if(miss.length)throw new Error(`This doesn't look like a Card Ladder export — missing: ${miss.join(', ')}`);
+      const usd=(state.settings.clCurrency||'USD')==='USD';
+      if(usd){try{await psaLoadFx();}catch(err){}}
+      const rate=usd?psaFx.rate:1;
+      const get=(r,n)=>{const i=col(n);return i<0?'':String(r[i]??'').trim();};
+      const num=v=>parseFloat(String(v).replace(/[^0-9.\-]/g,''))||0;
+      const incoming=rows.slice(1).map(r=>{
+        const cert=get(r,'graded cert #').replace(/\D/g,''),grade=get(r,'condition'),notes=get(r,'notes'),set=get(r,'set');
+        const label=notes.replace(/\s*\((estimate|no sales found|long-term hold)\)\s*/gi,' ').trim();
+        let name=label||`${get(r,'subject')||get(r,'card')}${grade&&!get(r,'card').includes(grade)?' - '+grade:''}`;
+        if(grade&&!name.toUpperCase().includes(grade.toUpperCase()))name+=` - ${grade}`;
+        const raw=num(get(r,'current value'));
+        return{cert,grade,name,value:Math.round(raw/rate*100)/100,raw,cost:num(get(r,'investment')),set,number:get(r,'number'),game:clGame(get(r,'category'),set),
+          qty:parseInt(get(r,'quantity'))||1,added:clDate(get(r,'date purchased')),notes:[grade,notes,get(r,'population')?`Pop ${get(r,'population')}`:'',cert?`Cert ${cert}`:''].filter(Boolean).join(' — '),
+          flag:/no sales found|estimate/i.test(notes)};
+      }).filter(x=>x.cert||x.name);
+      const coll=state.collection||[];
+      const byCert=new Map(coll.filter(c=>c.source==='cardladder'&&c.cert).map(c=>[String(c.cert),c]));
+      const seen=new Set(incoming.map(x=>x.cert).filter(Boolean));
+      const gone=coll.filter(c=>c.source==='cardladder'&&c.cert&&!seen.has(String(c.cert)));
+      const collectrGraded=coll.filter(c=>c.type==='graded'&&c.source!=='cardladder'&&c.source!=='manual');
+      const updates=incoming.filter(x=>x.cert&&byCert.has(x.cert)),adds=incoming.filter(x=>!x.cert||!byCert.has(x.cert));
+      const moneyNow=incoming.reduce((a,x)=>a+x.value*x.qty,0);
+      let msg=`Card Ladder: ${incoming.length} graded card${incoming.length===1?'':'s'}, worth ${fm(moneyNow)}${usd?` (from US$${incoming.reduce((a,x)=>a+x.raw*x.qty,0).toLocaleString('en-US',{maximumFractionDigits:0})} at £1 = $${rate.toFixed(2)}${psaFx.live?' live':' estimated'})`:''}.\n\n• ${updates.length} price${updates.length===1?'':'s'} updated\n• ${adds.length} new graded card${adds.length===1?'':'s'} added`;
+      if(gone.length)msg+=`\n• ${gone.length} no longer in Card Ladder (sold?) — removed:\n   ${gone.slice(0,8).map(c=>c.name).join('\n   ')}`;
+      if(collectrGraded.length)msg+=`\n\nYou also have ${collectrGraded.length} graded item${collectrGraded.length===1?'':'s'} from Collectr (${fm(collectrGraded.reduce((a,c)=>a+(parseFloat(c.marketValue)||0),0))}). They'll be removed so graded cards aren’t counted twice — Card Ladder covers them from now on, and future Collectr imports skip graded cards.`;
+      msg+=`\n\nYour Collectr sealed and singles prices are not touched.${usd?'\n\n(Values read as US dollars — change this in Settings if your Card Ladder shows pounds.)':''}\n\nGo ahead?`;
+      if(!confirm(msg)){input.value='';return;}
+      const removeIds=new Set([...gone,...collectrGraded].map(c=>c.id));
+      state.collection=coll.filter(c=>!removeIds.has(c.id));
+      updates.forEach(x=>{const c=byCert.get(x.cert);c.marketValue=Math.round(x.value*x.qty*100)/100;c.name=x.name;c.notes=x.notes;c.cardSet=x.set;c.cn=x.number;c.game=x.game;logItemValue(c);});
+      adds.forEach(x=>{const item={id:uid(),name:x.name,type:'graded',game:x.game,status:'collection',set:'Graded',cn:x.number,cost:Math.round(x.cost*x.qty/rate*100)/100,marketValue:Math.round(x.value*x.qty*100)/100,
+        priceUrl:'',notes:x.notes,added:x.added,source:'cardladder',cardSet:x.set,cert:x.cert};state.collection.push(item);logItemValue(item);});
+      refreshTodaySnapshot();scheduleSave('Collection');
+      try{renderDashboard();}catch(err){}showPage('collection');try{showCollTab('graded');}catch(err){}
+      const flagged=incoming.filter(x=>x.flag);
+      showToast(`Card Ladder imported: ${updates.length} updated, ${adds.length} added${removeIds.size?`, ${removeIds.size} removed`:''}`);
+      if(flagged.length)setTimeout(()=>alert(`Heads-up: Card Ladder marked ${flagged.length} value${flagged.length===1?'':'s'} as an estimate or “no sales found”:\n${flagged.map(x=>`${x.name} — ${fm(x.value)}`).join('\n')}`),400);
+    }catch(err){alert('Card Ladder import error: '+err.message);}
+    input.value='';
+  };
+  reader.readAsText(file);
+}
 function importCollectrCsv(input){
   const file=input.files[0];
   if(!file) return;
@@ -5211,6 +5282,7 @@ function importCollectrCsv(input){
       const portfolioTotals={};
       const typeTotals={sealed:0,single:0,graded:0};
       let totalMarket=0,totalCost=0;
+      const usesCardLadder=(state.collection||[]).some(c=>c.source==='cardladder');let skippedGraded=0;
 
       for(let i=1;i<lines.length;i++){
         const cols=parseCSVLine(lines[i]);
@@ -5223,6 +5295,7 @@ function importCollectrCsv(input){
         const grade=cols[gradeIdx]||'';
         const cat=cols[catIdx]||'';
         const itype=mapType(portfolio,grade);
+        if(itype==='graded'&&usesCardLadder){skippedGraded++;continue;} // graded cards come from Card Ladder now
         const game=mapGame(cat,portfolio);
         let notes=cols[notesIdx]||'';
         if(grade&&grade!=='Ungraded') notes=grade+(notes?' — '+notes:'');
@@ -5276,6 +5349,8 @@ function importCollectrCsv(input){
       const normName=n=>String(n||'').toLowerCase().replace(/\(x\d+\)/g,'').replace(/[^a-z0-9]+/g,' ').trim();
       const collectrNames=new Set(newCollection.map(c=>normName(c.name)));
       const nowOnCollectr=[];
+      (state.collection||[]).filter(c=>c.source==='cardladder').forEach(m=>{newCollection.push(m);const v=parseFloat(m.marketValue)||0;
+        portfolioTotals[m.set]=(portfolioTotals[m.set]||0)+v;typeTotals[m.type]=(typeTotals[m.type]||0)+v;totalMarket+=v;totalCost+=parseFloat(m.cost)||0;});
       (state.collection||[]).filter(c=>c.source==='manual').forEach(m=>{
         if(collectrNames.has(normName(m.name))){nowOnCollectr.push(m.name);return;}
         newCollection.push(m);
@@ -5332,7 +5407,8 @@ function importCollectrCsv(input){
 
       const gain=totalMarket-totalCost;
       const manualNote=(()=>{const kept=newCollection.filter(c=>c.source==='manual').length;
-        return (kept?`\n\nKept ${kept} item${kept===1?'':'s'} you added by hand.`:'')+(nowOnCollectr.length?`\n\nNow on Collectr, so your hand-added version was replaced:\n${nowOnCollectr.join('\n')}`:'');})();
+        const cl=newCollection.filter(c=>c.source==='cardladder').length;
+        return (cl?`\n\nKept ${cl} graded card${cl===1?'':'s'} from Card Ladder${skippedGraded?` (ignored ${skippedGraded} graded row${skippedGraded===1?'':'s'} still in Collectr)`:''}.`:'')+(kept?`\n\nKept ${kept} item${kept===1?'':'s'} you added by hand.`:'')+(nowOnCollectr.length?`\n\nNow on Collectr, so your hand-added version was replaced:\n${nowOnCollectr.join('\n')}`:'');})();
       const keptNote=keptPrices.length?`\n\nCollectr had no price for ${keptPrices.length} item${keptPrices.length===1?'':'s'}, so your existing price was kept:\n${keptPrices.slice(0,8).join('\n')}${keptPrices.length>8?`\n…and ${keptPrices.length-8} more`:''}`:'';
       alert(`Imported ${newCollection.length} items\nMarket value: ${fm(totalMarket)}\nCost paid: ${fm(totalCost)}\nGain: ${gain>=0?'+':''}${fm(gain)}${keptNote}${manualNote}\n\nCollection and snapshot saved.`);
 
