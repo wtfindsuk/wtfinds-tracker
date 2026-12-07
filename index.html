@@ -403,7 +403,7 @@ tr:hover td{background:var(--surface2)}
     </div>
     <div class="sidebar-footer">
       <div class="sync-status" id="sync-status">Connected to Google Sheets</div>
-      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 7 Dec 2026c</span>
+      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 7 Dec 2026d</span>
       <button class="btn sm" onclick="syncNow()"><i class="ti ti-refresh"></i> Sync now</button>
       <button class="btn sm" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
       <button class="btn sm" onclick="lockTracker()" title="Forget the passcode and clear saved data on this device"><i class="ti ti-lock"></i> Lock</button>
@@ -4977,6 +4977,8 @@ function collColumns(tab){
   cols.push(['set','Set / CN'],['cost','Cost paid'],['value','Market value'],['gain','Gain / loss']);
   return cols;
 }
+// Card Ladder slabs have no reliable cost, so they're left out of cost and gain figures
+function collCostKnown(c){return c.source!=='cardladder';}
 function renderCollectionTable(tab){
   const tbody=document.getElementById('collection-tbody');
   const cols=collColumns(tab);
@@ -4991,10 +4993,10 @@ function renderCollectionTable(tab){
     name:c=>`<td style="min-width:200px;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${nameWithGrade(c)}">${c.source==='manual'?`<span title="Added by hand — kept when you import from Collectr" style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--surface2);color:var(--muted);margin-right:6px">BY HAND</span>`:''}${c.name}${c.source==='manual'?` <a href="#" onclick="event.preventDefault();removeManualItem('${c.id}')" title="Remove" style="color:var(--muted);text-decoration:none;margin-left:4px">✕</a>`:''}</td>`,
     grade:c=>`<td style="white-space:nowrap">${gradeBadge(c)||'<span style="color:var(--muted)">—</span>'}</td>`,
     type:c=>`<td><span class="badge badge-${c.type}">${c.type==='sealed'?'Sealed':c.type==='single'?'Single':'Graded'}</span></td>`,
-    set:c=>`<td style="white-space:nowrap">${c.set||'—'}${c.cn?` <span style="color:var(--muted)">#${c.cn}</span>`:''}</td>`,
-    cost:c=>`<td style="text-align:right;font-variant-numeric:tabular-nums">${fm(c.cost)}</td>`,
+    set:c=>`<td style="white-space:nowrap">${(c.source==='cardladder'&&c.cardSet?String(c.cardSet).replace(/^(Pokemon|Magic(: The Gathering| the Gathering)?|One Piece|Dragon Ball Super Card Game)\s+/i,''):c.set)||'—'}${c.cn?` <span style="color:var(--muted)">#${c.cn}</span>`:''}</td>`,
+    cost:c=>`<td style="text-align:right;font-variant-numeric:tabular-nums">${collCostKnown(c)?fm(c.cost):'<span style="color:var(--muted)" title="Card Ladder’s price paid isn’t used — cost unknown">—</span>'}</td>`,
     value:c=>`<td style="text-align:right"><input class="inline-input" type="number" step="0.01" value="${parseFloat(c.marketValue)||0}" onchange="updateMarketValue('${c.id}',this.value)" style="text-align:right;max-width:110px"></td>`,
-    gain:c=>{const g=(parseFloat(c.marketValue)||0)-(parseFloat(c.cost)||0);return`<td style="text-align:right;font-variant-numeric:tabular-nums" class="${g>=0?'profit-pos':'profit-neg'}">${g>=0?'+':''}${fm(g)}</td>`;}
+    gain:c=>{if(!collCostKnown(c))return'<td style="text-align:right;color:var(--muted)">—</td>';const g=(parseFloat(c.marketValue)||0)-(parseFloat(c.cost)||0);return`<td style="text-align:right;font-variant-numeric:tabular-nums" class="${g>=0?'profit-pos':'profit-neg'}">${g>=0?'+':''}${fm(g)}</td>`;}
   };
   const t=collTotals(list);
   const foot={name:`<td>Total · ${t.count} item${t.count===1?'':'s'}</td>`,cost:`<td style="text-align:right">${fm(t.cost)}</td>`,value:`<td style="text-align:right;padding-right:14px">${fm(t.value)}</td>`,gain:`<td style="text-align:right" class="${t.gain>=0?'profit-pos':'profit-neg'}">${t.gain>=0?'+':''}${fm(t.gain)}</td>`};
@@ -5002,8 +5004,9 @@ function renderCollectionTable(tab){
     +`<tr style="font-weight:700;border-top:2px solid var(--border)">${cols.map(([k])=>foot[k]||'<td></td>').join('')}</tr>`;
 }
 function collTotals(list){
-  const value=list.reduce((a,c)=>a+(parseFloat(c.marketValue)||0),0),cost=list.reduce((a,c)=>a+(parseFloat(c.cost)||0),0);
-  return{count:list.length,value,cost,gain:value-cost};
+  const value=list.reduce((a,c)=>a+(parseFloat(c.marketValue)||0),0),known=list.filter(collCostKnown);
+  const cost=known.reduce((a,c)=>a+(parseFloat(c.cost)||0),0),kv=known.reduce((a,c)=>a+(parseFloat(c.marketValue)||0),0);
+  return{count:list.length,value,cost,gain:kv-cost,unknown:list.length-known.length};
 }
 function renderCollTypeTotals(tab){
   const el=document.getElementById('coll-type-totals');if(!el)return;
@@ -5014,7 +5017,7 @@ function renderCollTypeTotals(tab){
     return`<div class="metric" onclick="showCollTab('${k}')" style="cursor:pointer;${active?'border-color:var(--text);':''}${k==='all'?'background:var(--surface2)':''}">
       <div class="metric-label">${label} · ${t.count}</div>
       <div class="metric-value" style="font-variant-numeric:tabular-nums">${fm(t.value)}</div>
-      <div class="metric-sub">cost ${fm(t.cost)} · <span style="color:${t.gain>=0?'var(--green)':'var(--red)'};font-weight:600">${t.gain>=0?'+':''}${fm(t.gain)}</span></div>
+      <div class="metric-sub">cost ${fm(t.cost)}${t.unknown?` <span title="${t.unknown} Card Ladder slab${t.unknown===1?'':'s'} with no cost — left out of cost and gain">(${t.unknown} without cost)</span>`:''} · <span style="color:${t.gain>=0?'var(--green)':'var(--red)'};font-weight:600">${t.gain>=0?'+':''}${fm(t.gain)}</span></div>
     </div>`;}).join('');
 }
 
@@ -5199,8 +5202,8 @@ function importCardLadderCsv(input){
       if(!confirm(msg)){input.value='';return;}
       const removeIds=new Set([...gone,...collectrGraded].map(c=>c.id));
       state.collection=coll.filter(c=>!removeIds.has(c.id));
-      updates.forEach(x=>{const c=byCert.get(x.cert);c.marketValue=Math.round(x.value*x.qty*100)/100;c.name=x.name;c.notes=x.notes;c.cardSet=x.set;c.cn=x.number;c.game=x.game;logItemValue(c);});
-      adds.forEach(x=>{const item={id:uid(),name:x.name,type:'graded',game:x.game,status:'collection',set:'Graded',cn:x.number,cost:Math.round(x.cost*x.qty/rate*100)/100,marketValue:Math.round(x.value*x.qty*100)/100,
+      updates.forEach(x=>{const c=byCert.get(x.cert);c.cost=0;c.marketValue=Math.round(x.value*x.qty*100)/100;c.name=x.name;c.notes=x.notes;c.cardSet=x.set;c.cn=x.number;c.game=x.game;logItemValue(c);});
+      adds.forEach(x=>{const item={id:uid(),name:x.name,type:'graded',game:x.game,status:'collection',set:'Graded',cn:x.number,cost:0,marketValue:Math.round(x.value*x.qty*100)/100,
         priceUrl:'',notes:x.notes,added:x.added,source:'cardladder',cardSet:x.set,cert:x.cert};state.collection.push(item);logItemValue(item);});
       refreshTodaySnapshot();scheduleSave('Collection');
       try{renderDashboard();}catch(err){}showPage('collection');try{showCollTab('graded');}catch(err){}
