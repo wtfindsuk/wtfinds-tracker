@@ -199,6 +199,21 @@ tr:hover td{background:var(--surface2)}
 .psa-ok{color:var(--green)}.psa-bad{color:var(--red)}.psa-warn{color:#B8860B}
 .psa-reasons{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55}
 .psa-g{display:inline-block;min-width:26px;text-align:center;font-weight:700;border-radius:5px;padding:1px 6px;font-size:12px;color:#fff}
+.mv-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.mv-bar select,.mv-bar input[type=text]{padding:6px 10px;font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text)}
+.mv-bar input[type=text]{margin-left:auto;min-width:200px}
+.mv-seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.mv-seg button{background:var(--surface);color:var(--muted);border:none;padding:7px 14px;font-size:13px;cursor:pointer;border-right:1px solid var(--border)}
+.mv-seg button:last-child{border-right:none}
+.mv-seg button.on{background:var(--text);color:var(--surface);font-weight:600}
+.mv-chk{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
+.mv-name{max-width:280px;white-space:normal;text-align:left}
+.mv-name b{font-weight:600}
+.mv-name div{font-size:11.5px;color:var(--muted)}
+.mv-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.mv-tag.grade{background:color-mix(in srgb,#B8860B 20%,transparent);color:#D4A017}
+.mv-tag.hold{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.mv-tag.jump{background:var(--surface2);color:var(--muted)}
 .sop-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
 @media(max-width:1250px){.sop-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.sop-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -385,7 +400,7 @@ tr:hover td{background:var(--surface2)}
     </div>
     <div class="sidebar-footer">
       <div class="sync-status" id="sync-status">Connected to Google Sheets</div>
-      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 4 Dec 2026</span>
+      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 7 Dec 2026</span>
       <button class="btn sm" onclick="syncNow()"><i class="ti ti-refresh"></i> Sync now</button>
       <button class="btn sm" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
       <button class="btn sm" onclick="lockTracker()" title="Forget the passcode and clear saved data on this device"><i class="ti ti-lock"></i> Lock</button>
@@ -786,38 +801,20 @@ tr:hover td{background:var(--surface2)}
 
     <div id="page-collection-movers" class="page">
       <div class="page-title">Price movers</div>
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-        <div style="display:flex;gap:3px;flex-wrap:wrap">
-          <button class="btn sm active-snap" id="movers-tcg-all" onclick="setMoversTcg('all')">All</button>
-          <button class="btn sm" id="movers-tcg-pokemon" onclick="setMoversTcg('pokemon')">Pokémon</button>
-          <button class="btn sm" id="movers-tcg-pokemon_jp" onclick="setMoversTcg('pokemon_jp')">Pokémon (JP)</button>
-          <button class="btn sm" id="movers-tcg-pokemon_cn" onclick="setMoversTcg('pokemon_cn')">Pokémon (CN)</button>
-          <button class="btn sm" id="movers-tcg-mtg" onclick="setMoversTcg('mtg')">MTG</button>
-          <button class="btn sm" id="movers-tcg-onepiece" onclick="setMoversTcg('onepiece')">One Piece</button>
-          <button class="btn sm" id="movers-tcg-dbz" onclick="setMoversTcg('dbz')">DBZ</button>
-          <button class="btn sm" id="movers-tcg-riftbound" onclick="setMoversTcg('riftbound')">Riftbound</button>
-          <button class="btn sm" id="movers-tcg-yugioh" onclick="setMoversTcg('yugioh')">Yu-Gi-Oh!</button>
-          <button class="btn sm" id="movers-tcg-cyberpunk" onclick="setMoversTcg('cyberpunk')">Cyberpunk</button>
-          <button class="btn sm" id="movers-tcg-palworld" onclick="setMoversTcg('palworld')">Palworld</button>
-          <button class="btn sm" id="movers-tcg-gundam" onclick="setMoversTcg('gundam')">Gundam</button>
+      <div class="mv-bar">
+        <div class="mv-seg" id="mv-period">
+          <button data-v="7" onclick="mvSet('period','7')">This week</button>
+          <button data-v="30" onclick="mvSet('period','30')">This month</button>
+          <button data-v="all" onclick="mvSet('period','all')">Since logged</button>
         </div>
+        <select id="mv-game" onchange="mvSet('game',this.value)"></select>
+        <select id="mv-type" onchange="mvSet('type',this.value)">
+          <option value="all">All types</option><option value="single">Singles</option><option value="sealed">Sealed</option><option value="graded">Graded</option>
+        </select>
+        <label class="mv-chk"><input type="checkbox" id="mv-min" checked onchange="mvSet('minVal',this.checked?5:0)"> Hide items under £5</label>
+        <input type="text" id="mv-search" placeholder="Search cards…" oninput="mvSet('search',this.value)">
       </div>
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-        <div style="display:flex;gap:3px">
-          <button class="btn sm active-snap" id="movers-filter-history" onclick="setMoversFilter('history')">Has history</button>
-          <button class="btn sm" id="movers-filter-gains" onclick="setMoversFilter('gains')">Gains</button>
-          <button class="btn sm" id="movers-filter-losses" onclick="setMoversFilter('losses')">Losses</button>
-          <button class="btn sm" id="movers-filter-all" onclick="setMoversFilter('all')">All items</button>
-        </div>
-        <div style="display:flex;gap:3px">
-          <button class="btn sm active-snap" id="movers-sort-pct" onclick="setMoversSort('pct')">% change</button>
-          <button class="btn sm" id="movers-sort-abs" onclick="setMoversSort('abs')">£ change</button>
-          <button class="btn sm" id="movers-sort-val" onclick="setMoversSort('val')">Value</button>
-        </div>
-        <input type="text" id="movers-search" placeholder="Search…" oninput="renderMoversPage()" style="margin-left:auto;padding:5px 10px;font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);width:160px">
-      </div>
-      <div id="movers-count" style="font-size:11px;color:var(--muted);margin-bottom:8px"></div>
-      <div id="movers-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px"></div>
+      <div id="mv-page"></div>
     </div>
     <div id="page-add-item" class="page">
       <div class="page-title">Add item by hand</div>
@@ -4792,128 +4789,114 @@ function makeChartSVG(vals, labels, isGain){
 }
 
 // ---- PRICE MOVERS ----
-let moversSort='pct';
-let moversFilter='history';
-let moversTcg='all';
+// ── Price movers: changes over a chosen period, plus steady long-term climbers ──
+let mvState={period:'30',game:'all',type:'all',minVal:5,search:'',browse:false,browseSort:'abs'};
 let moverCharts={};
-
-function setMoversTcg(t){
-  moversTcg=t;
-  ['all','pokemon','pokemon_jp','pokemon_cn','mtg','onepiece','dbz','riftbound','yugioh','cyberpunk','palworld','gundam'].forEach(k=>{
-    const el=document.getElementById('movers-tcg-'+k);
-    if(el) el.className='btn sm'+(k===t?' active-snap':'');
-  });
-  renderMoversPage();
+const MV_GAMES={pokemon:'Pokémon (all)',pokemon_en:'Pokémon (English)',pokemon_jp:'Pokémon JP',pokemon_cn:'Pokémon CN',mtg:'MTG',onepiece:'One Piece'};
+function mvSet(k,v){mvState[k]=v;renderMoversPage();}
+function setMoversTcg(t){mvState.game=t==='all'?'all':t;renderMoversPage();} // kept for older links
+function mvIsArt(c){return /\bart\b/i.test(c.set||'')||/\bart (card|series)\b/i.test(c.name||'')||/\bART\b/.test(c.cardSet||'');}
+// Price history for one item: one point per day, corrupt placeholders dropped
+function mvHistory(c){
+  const cur=parseFloat(c.marketValue)||0,byDay={};
+  (state.itemSnapshots?.[c.id]||[]).forEach(h=>{const d=parseDateToObj(h.date),v=parseFloat(h.value)||0;if(!d||v<=0||(cur>0&&v<cur*0.05))return;const k=dayKey(d);byDay[k]={d,v};});
+  const pts=Object.values(byDay).sort((a,b)=>a.d-b.d);
+  if(cur>0&&(!pts.length||pts[pts.length-1].v!==cur))pts.push({d:new Date(),v:cur});
+  return pts;
 }
-
-function setMoversSort(s){
-  moversSort=s;
-  ['pct','abs','val'].forEach(k=>{
-    const el=document.getElementById('movers-sort-'+k);
-    if(el) el.className='btn sm'+(k===s?' active-snap':'');
-  });
-  renderMoversPage();
+// Trend: log-linear fit → monthly growth, steadiness (R²), worst dip, and whether the rise came from one jump
+function mvTrend(pts){
+  if(pts.length<4)return null;const span=(pts[pts.length-1].d-pts[0].d)/86400000;if(span<28)return null;
+  const t0=pts[0].d.getTime(),xs=pts.map(p=>(p.d.getTime()-t0)/86400000),ys=pts.map(p=>Math.log(p.v));
+  const n=xs.length,mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;
+  let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2;syy+=(ys[i]-my)**2;}
+  const slope=sxx?sxy/sxx:0,r2=syy?(sxy*sxy)/(sxx*syy):0,monthly=Math.exp(slope*30)-1;
+  let peak=pts[0].v,dd=0;pts.forEach(p=>{peak=Math.max(peak,p.v);dd=Math.max(dd,(peak-p.v)/peak);});
+  const ups=[];for(let i=1;i<n;i++){const d=pts[i].v-pts[i-1].v;if(d>0)ups.push(d);}
+  const totalUp=ups.reduce((a,b)=>a+b,0),jump=totalUp?Math.max(...ups)/totalUp:0;
+  const upSteps=ups.length/(n-1);
+  return{monthly,r2,dd,jump,span,upSteps,score:monthly>0?monthly*r2*(1-dd)*(jump>0.7?0.3:1):0};
 }
-
-function setMoversFilter(f){
-  moversFilter=f;
-  ['all','gains','losses','history'].forEach(k=>{
-    const el=document.getElementById('movers-filter-'+k);
-    if(el) el.className='btn sm'+(k===f?' active-snap':'');
-  });
-  renderMoversPage();
-}
-
+function mvValueAt(pts,when){const b=pts.filter(p=>p.d<=when);return b.length?b[b.length-1].v:null;}
 function renderMoversPage(){
-  const grid=document.getElementById('movers-grid');
-  if(!grid) return;
-
-  const search=(document.getElementById('movers-search')?.value||'').toLowerCase().trim();
-
+  const el=document.getElementById('mv-page');if(!el)return;
+  Object.values(moverCharts).forEach(c=>{try{c.destroy();}catch(e){}});moverCharts={};
+  const DAY=86400000,now=new Date(),st=mvState;
+  // Controls reflect state
+  document.querySelectorAll('#mv-period button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.period));
+  const games=[...new Set(state.collection.map(c=>collGame(c)))];
+  const gSel=document.getElementById('mv-game');
+  if(gSel){const opts=[['all','All games'],...['pokemon','pokemon_en','pokemon_jp','pokemon_cn','mtg','onepiece'].filter(k=>k==='pokemon'?games.some(g=>/^pokemon/.test(g)):k==='pokemon_en'?games.includes('pokemon')&&games.some(g=>g==='pokemon_jp'||g==='pokemon_cn'):games.includes(k)).map(k=>[k,MV_GAMES[k]]),
+      ...games.filter(g=>!/^pokemon/.test(g)&&!['mtg','onepiece'].includes(g)).map(g=>[g,(typeof CAT_LABELS!=='undefined'&&CAT_LABELS[g])||g])];
+    gSel.innerHTML=opts.map(([v,l])=>`<option value="${v}" ${v===st.game?'selected':''}>${l}</option>`).join('');}
+  const tSel=document.getElementById('mv-type');if(tSel)tSel.value=st.type;
+  const pLabel=st.period==='7'?'this week':st.period==='30'?'this month':'since logged';
+  // Build items
   const items=state.collection.map(c=>{
-    const currentVal=parseFloat(c.marketValue)||0;
-    const history=(state.itemSnapshots[c.id]||[])
-      .map(h=>({date:parseDateToObj(h.date),value:parseFloat(h.value)||0}))
-      .filter(h=>h.date&&h.value>0)
-      // Filter out corrupted placeholder snapshots (value less than 5% of current)
-      .filter(h=>currentVal<=0||h.value>=currentVal*0.05)
-      .sort((a,b)=>a.date-b.date);
-    const uniqueDays=new Set(history.map(h=>`${h.date.getFullYear()}-${h.date.getMonth()}-${h.date.getDate()}`));
-    const hasHistory=uniqueDays.size>1;
-    const firstVal=history.length>0?history[0].value:null;
-    const absChange=firstVal!==null?currentVal-firstVal:null;
-    const pctChange=firstVal&&firstVal>0?((currentVal-firstVal)/firstVal)*100:null;
-    return{...c,history,hasHistory,firstVal,currentVal,absChange,pctChange};
-  });
-
-  let filtered=items.filter(c=>{
-    if(search&&!c.name.toLowerCase().includes(search)) return false;
-    if(moversTcg!=='all'&&(c.game||'')!==moversTcg&&!(moversTcg==='pokemon'&&(c.game==='pokemon_jp'||c.game==='pokemon_cn'))) return false;
-    if(moversFilter==='gains') return c.absChange!==null&&c.absChange>0;
-    if(moversFilter==='losses') return c.absChange!==null&&c.absChange<0;
-    if(moversFilter==='history') return c.hasHistory;
-    return true;
-  });
-
-  // Sort
-  filtered.sort((a,b)=>{
-    // Items with real multi-day history always come first
-    if(a.hasHistory&&!b.hasHistory) return -1;
-    if(!a.hasHistory&&b.hasHistory) return 1;
-    if(moversSort==='pct'){
-      if(a.pctChange!==null&&b.pctChange!==null) return Math.abs(b.pctChange)-Math.abs(a.pctChange);
-      if(a.pctChange!==null) return -1;
-      if(b.pctChange!==null) return 1;
-      return b.currentVal-a.currentVal;
-    }
-    if(moversSort==='abs') return (Math.abs(b.absChange)||0)-(Math.abs(a.absChange)||0);
-    return b.currentVal-a.currentVal;
-  });
-
-  const total=filtered.length;
-  const CAP=60;
-  const capped=filtered.slice(0,CAP);
-
-  const countEl=document.getElementById('movers-count');
-  if(countEl) countEl.textContent=total===0?'No items match':`Showing ${Math.min(total,CAP)} of ${total} items`+(total>CAP?` — refine your filter to see more`:'');
-
-  // Destroy old charts
-  Object.values(moverCharts).forEach(c=>{try{c.destroy();}catch(e){}});
-  moverCharts={};
-
-  const TYPE_LABELS={sealed:'Sealed',single:'Single',graded:'Graded'};
-
-  grid.innerHTML=capped.map((c,i)=>{
-    const hasChange=c.absChange!==null;
-    const absStr=hasChange?(c.absChange>=0?'+':'')+fm(c.absChange):'—';
-    const pctStr=c.pctChange!==null?(c.pctChange>=0?'+':'')+c.pctChange.toFixed(1)+'%':'—';
-    const changeColor=!hasChange?'var(--muted)':c.absChange>=0?'var(--green)':'var(--red)';
-    const chartHtml=c.hasHistory
-      ?`<div style="margin-top:8px">${makeChartSVG(c.history.map(h=>h.value),c.history.map(h=>h.date.toLocaleDateString('en-GB',{day:'numeric',month:'short'})),c.history[c.history.length-1].value>=c.history[0].value)}</div>`
-      :`<div style="height:30px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;margin-top:8px">No price history yet</div>`;
-
-    return`<div class="card" style="padding:12px">
-      <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px" title="${nameWithGrade(c)}">${gradeBadge(c)}${c.name}</div>
-      <div style="font-size:10px;color:var(--muted);margin-bottom:6px">${TYPE_LABELS[c.type]||c.type}${c.set?' · '+c.set:''}</div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline">
-        <div>
-          <span style="font-size:16px;font-weight:700">${fm(c.currentVal)}</span>
-          ${c.firstVal!==null?`<span style="font-size:10px;color:var(--muted);margin-left:4px">from ${fm(c.firstVal)}</span>`:''}
-        </div>
-        <div style="text-align:right">
-          <div style="font-weight:700;color:${changeColor}">${absStr}</div>
-          <div style="font-size:11px;color:${changeColor}">${pctStr}</div>
-        </div>
-      </div>
-      ${chartHtml}
-    </div>`;
-  }).join('');
-
-  if(!capped.length){
-    grid.innerHTML='<div style="color:var(--muted);font-size:13px;padding:20px">No items match your filter.</div>';
-  }
+    const pts=mvHistory(c),cur=parseFloat(c.marketValue)||0,g=collGame(c);
+    const from=st.period==='all'?(pts.length?pts[0].v:null):mvValueAt(pts,new Date(now.getTime()-parseInt(st.period)*DAY));
+    const ch=from!==null&&pts.length>1?cur-from:null,pct=ch!==null&&from>0?ch/from*100:null;
+    return{c,pts,cur,g,from,ch,pct,trend:mvTrend(pts),art:mvIsArt(c)};
+  }).filter(x=>{
+    if(st.game==='pokemon'&&!/^pokemon/.test(x.g))return false;
+    if(st.game==='pokemon_en'&&x.g!=='pokemon')return false;
+    if(!['all','pokemon','pokemon_en'].includes(st.game)&&x.g!==st.game)return false;
+    if(st.type!=='all'&&x.c.type!==st.type)return false;
+    if(st.minVal&&x.cur<st.minVal)return false;
+    if(st.search&&!String(x.c.name).toLowerCase().includes(st.search.toLowerCase().trim()))return false;
+    return true;});
+  const nm=c=>relEsc(String(c.name).replace(/\s*\(x\d+\)$/,''));
+  const sub=c=>[c.cardSet||'',c.cn?'#'+c.cn:''].filter(Boolean).join(' · ')||({sealed:'Sealed',single:'Single',graded:'Graded'}[c.type]||'');
+  const contender=x=>x.c.type==='single'&&!gradeInfo(x.c)&&!x.art&&x.cur>=25;
+  const sp=x=>x.pts.length>1?playSpark(x.pts.map(p=>p.v),x.pts[x.pts.length-1].v>=x.pts[0].v?'#1D9E75':'#D85A30',96,24):'';
+  const signed=v=>(v>=0?'+':'−')+fm(Math.abs(v));
+  // ── Summary
+  const withCh=items.filter(x=>x.ch!==null);
+  const totNow=withCh.reduce((a,x)=>a+x.cur,0),totFrom=withCh.reduce((a,x)=>a+x.from,0),totCh=totNow-totFrom;
+  const upN=withCh.filter(x=>x.ch>0.005).length,downN=withCh.filter(x=>x.ch<-0.005).length;
+  const lastImport=(state.snapshots||[]).map(x=>parseDateToObj(x.Date)).filter(Boolean).sort((a,b)=>b-a)[0];
+  const kpi=(l,v,s,c='')=>`<div class="sop-kpi"><div class="l">${l}</div><div class="v" style="${c?`color:${c}`:''}">${v}</div><div class="s">${s}</div></div>`;
+  const summary=`<div class="sop-kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    ${kpi(`Change ${pLabel}`,withCh.length?signed(totCh):'—',withCh.length?`${totFrom?(totCh>=0?'+':'')+(totCh/totFrom*100).toFixed(1)+'%':''} on ${withCh.length} items with history`:'not enough history for this period',withCh.length?(totCh>=0?'var(--green)':'var(--red)'):'')}
+    ${kpi('Rising / falling',`<span style="color:var(--green)">${upN}</span> / <span style="color:var(--red)">${downN}</span>`,`${withCh.length-upN-downN} unchanged`)}
+    ${kpi('Value shown',fm(items.reduce((a,x)=>a+x.cur,0)),`${items.length} items`)}
+    ${kpi('Last price update',lastImport?lastImport.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'—',lastImport&&(now-lastImport)/DAY>=7?'<b style="color:var(--text)">re-import Collectr for fresh prices</b>':'from your Collectr import')}
+  </div>`;
+  // ── Gains / losses for the period (ranked by £ — % on cheap cards is mostly noise)
+  const listRows=(arr)=>arr.length?`<table class="sop-t"><thead><tr><th>Item</th><th>Now</th><th>Change</th><th></th></tr></thead><tbody>${arr.map(x=>`<tr>
+      <td class="mv-name"><b>${nm(x.c)}</b>${x.trend&&x.trend.jump>0.7&&x.ch>0?'<span class="mv-tag jump" title="Most of the rise came in one jump">one jump</span>':''}<div>${relEsc(sub(x.c))}</div></td>
+      <td>${fm(x.cur)}</td><td style="color:${x.ch>=0?'var(--green)':'var(--red)'};font-weight:600">${signed(x.ch)}<div style="font-weight:400;font-size:11.5px">${x.pct===null?'':(x.pct>=0?'+':'')+x.pct.toFixed(0)+'%'}</div></td>
+      <td>${sp(x)}</td></tr>`).join('')}</tbody></table>`:`<div style="color:var(--muted)">Nothing ${pLabel}.${st.period!=='all'?' Prices only change when you import from Collectr.':''}</div>`;
+  const gains=withCh.filter(x=>x.ch>0.005).sort((a,b)=>b.ch-a.ch).slice(0,12),losses=withCh.filter(x=>x.ch<-0.005).sort((a,b)=>a.ch-b.ch).slice(0,12);
+  // ── Steady climbers (whole history, not the period)
+  const climbers=items.filter(x=>x.trend&&x.trend.monthly>0.005&&x.trend.r2>=0.6&&x.trend.jump<=0.7).sort((a,b)=>b.trend.score-a.trend.score).slice(0,15);
+  const steadyLbl=t=>t.r2>=0.9?'Very steady':t.r2>=0.75?'Steady':'Mostly steady';
+  const climbTable=climbers.length?`<table class="sop-t"><thead><tr><th>Item</th><th>Now</th><th title="Average growth per month, from a trend line through every price you’ve recorded">Growth / month</th><th title="How closely prices follow the trend line (R²)">Steadiness</th><th title="Biggest fall from a previous high">Worst dip</th><th>Tracked</th><th></th></tr></thead><tbody>${climbers.map(x=>{const t=x.trend;return`<tr>
+      <td class="mv-name"><b>${nm(x.c)}</b>${contender(x)?'<span class="mv-tag grade" title="Raw single £25+ that isn’t an art card — worth measuring in PSA check">grading contender</span>':x.art||x.c.type==='sealed'?'<span class="mv-tag hold">long-term hold</span>':''}<div>${relEsc(sub(x.c))}</div></td>
+      <td>${fm(x.cur)}</td><td style="color:var(--green);font-weight:600">+${(t.monthly*100).toFixed(1)}%</td><td>${steadyLbl(t)} <span style="color:var(--muted);font-size:11.5px">${t.r2.toFixed(2)}</span></td>
+      <td>${t.dd<0.005?'none':'−'+(t.dd*100).toFixed(0)+'%'}</td><td>${Math.round(t.span/30.44)||1} mo</td><td>${sp(x)}</td></tr>`;}).join('')}</tbody></table>
+      <div style="color:var(--muted);font-size:12px;margin-top:8px">Ranked by growth × steadiness, penalising dips. Items whose rise came mostly in one jump are left out — they’re in the gains list tagged “one jump”. Needs 4+ prices over at least a month, so it fills in as you import more often.</div>`
+    :`<div style="color:var(--muted)">No steady climbers yet — this needs at least 4 Collectr imports spread over a month or more for an item.</div>`;
+  const contenders=climbers.filter(contender);
+  // ── Browse all
+  const bs=st.browseSort,browseList=items.slice().sort((a,b)=>bs==='val'?b.cur-a.cur:bs==='pct'?(Math.abs(b.pct??0)-Math.abs(a.pct??0)):(Math.abs(b.ch??0)-Math.abs(a.ch??0))).slice(0,60);
+  const panel=(title,subt,body,scroll=false)=>`<section class="sop-panel"><header><h3>${title}</h3>${subt?`<span>${subt}</span>`:''}</header><div class="sop-body${scroll?' scroll':''}">${body}</div></section>`;
+  el.innerHTML=`${summary}
+    <div class="sop-grid c2">
+      ${panel(`Biggest gains · ${pLabel}`,`${gains.length} shown · by £`,listRows(gains),true)}
+      ${panel(`Biggest losses · ${pLabel}`,`${losses.length} shown · by £`,listRows(losses),true)}
+    </div>
+    <div class="sop-grid">${panel('Steady climbers · long-term value',contenders.length?`${contenders.length} grading contender${contenders.length===1?'':'s'}`:'whole price history',`<div style="overflow-x:auto">${climbTable}</div>`)}</div>
+    <div class="sop-grid">${panel('All items',`<a href="#" onclick="event.preventDefault();mvSet('browse',!mvState.browse)" style="color:var(--muted)">${st.browse?'Hide':'Show'}</a>`,st.browse?`
+      <div style="display:flex;gap:6px;margin-bottom:10px;font-size:12.5px;align-items:center"><span style="color:var(--muted)">Sort:</span>${[['abs','£ change'],['pct','% change'],['val','Value']].map(([k,l])=>`<button class="btn sm ${bs===k?'active-snap':''}" onclick="mvSet('browseSort','${k}')">${l}</button>`).join('')}<span style="color:var(--muted);margin-left:auto">${Math.min(60,items.length)} of ${items.length} · change ${pLabel}</span></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px">${browseList.map(x=>`<div class="card" style="padding:12px;margin:0">
+        <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${relEsc(nameWithGrade(x.c))}">${gradeBadge(x.c)}${nm(x.c)}</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px">${relEsc(sub(x.c))}</div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;font-weight:700">${fm(x.cur)}</span>
+          <span style="font-weight:700;color:${x.ch===null?'var(--muted)':x.ch>=0?'var(--green)':'var(--red)'}">${x.ch===null?'—':signed(x.ch)}${x.pct!==null?` <span style="font-size:11px;font-weight:500">${(x.pct>=0?'+':'')+x.pct.toFixed(1)}%</span>`:''}</span></div>
+        ${x.pts.length>1?`<div style="margin-top:8px">${makeChartSVG(x.pts.map(p=>p.v),x.pts.map(p=>p.d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})),x.pts[x.pts.length-1].v>=x.pts[0].v)}</div>`:'<div style="color:var(--muted);font-size:11px;margin-top:8px">No price history yet</div>'}
+      </div>`).join('')}</div>`:`<div style="color:var(--muted)">Every item with its own price chart — ${items.length} match your filters.</div>`)}</div>`;
 }
-
 
 function toggleGradedFields(){
   const type=document.getElementById('ci-type').value;
