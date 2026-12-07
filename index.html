@@ -207,7 +207,8 @@ tr:hover td{background:var(--surface2)}
 .mv-seg button:last-child{border-right:none}
 .mv-seg button.on{background:var(--text);color:var(--surface);font-weight:600}
 .mv-chk{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
-.mv-name{max-width:280px;white-space:normal;text-align:left}
+.sop-t td.mv-name{white-space:normal;text-align:left;width:100%;min-width:170px;overflow-wrap:anywhere;line-height:1.35}
+.sop-t td.mv-name b{display:inline}
 .mv-name b{font-weight:600}
 .mv-name div{font-size:11.5px;color:var(--muted)}
 .mv-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;white-space:nowrap}
@@ -400,7 +401,7 @@ tr:hover td{background:var(--surface2)}
     </div>
     <div class="sidebar-footer">
       <div class="sync-status" id="sync-status">Connected to Google Sheets</div>
-      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 7 Dec 2026</span>
+      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 7 Dec 2026b</span>
       <button class="btn sm" onclick="syncNow()"><i class="ti ti-refresh"></i> Sync now</button>
       <button class="btn sm" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
       <button class="btn sm" onclick="lockTracker()" title="Forget the passcode and clear saved data on this device"><i class="ti ti-lock"></i> Lock</button>
