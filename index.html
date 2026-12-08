@@ -403,7 +403,7 @@ tr:hover td{background:var(--surface2)}
     </div>
     <div class="sidebar-footer">
       <div class="sync-status" id="sync-status">Connected to Google Sheets</div>
-      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 7 Dec 2026d</span>
+      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 8 Dec 2026</span>
       <button class="btn sm" onclick="syncNow()"><i class="ti ti-refresh"></i> Sync now</button>
       <button class="btn sm" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
       <button class="btn sm" onclick="lockTracker()" title="Forget the passcode and clear saved data on this device"><i class="ti ti-lock"></i> Lock</button>
@@ -5202,14 +5202,23 @@ function importCardLadderCsv(input){
       if(!confirm(msg)){input.value='';return;}
       const removeIds=new Set([...gone,...collectrGraded].map(c=>c.id));
       state.collection=coll.filter(c=>!removeIds.has(c.id));
-      updates.forEach(x=>{const c=byCert.get(x.cert);c.cost=0;c.marketValue=Math.round(x.value*x.qty*100)/100;c.name=x.name;c.notes=x.notes;c.cardSet=x.set;c.cn=x.number;c.game=x.game;logItemValue(c);});
+      // Card Ladder gives £0 when it has no sales — keep the price you already have (e.g. one you typed in)
+      const keptZero=[];
+      updates.forEach(x=>{const c=byCert.get(x.cert);c.cost=0;
+        if(x.value>0){c.marketValue=Math.round(x.value*x.qty*100)/100;logItemValue(c);}else keptZero.push(`${x.name} — kept ${fm(c.marketValue)}`);
+        c.name=x.name;c.notes=x.notes;c.cardSet=x.set;c.cn=x.number;c.game=x.game;});
       adds.forEach(x=>{const item={id:uid(),name:x.name,type:'graded',game:x.game,status:'collection',set:'Graded',cn:x.number,cost:0,marketValue:Math.round(x.value*x.qty*100)/100,
         priceUrl:'',notes:x.notes,added:x.added,source:'cardladder',cardSet:x.set,cert:x.cert};state.collection.push(item);logItemValue(item);});
       refreshTodaySnapshot();scheduleSave('Collection');
       try{renderDashboard();}catch(err){}showPage('collection');try{showCollTab('graded');}catch(err){}
       const flagged=incoming.filter(x=>x.flag);
+      const newZero=adds.filter(x=>!(x.value>0)).map(x=>x.name);
       showToast(`Card Ladder imported: ${updates.length} updated, ${adds.length} added${removeIds.size?`, ${removeIds.size} removed`:''}`);
-      if(flagged.length)setTimeout(()=>alert(`Heads-up: Card Ladder marked ${flagged.length} value${flagged.length===1?'':'s'} as an estimate or “no sales found”:\n${flagged.map(x=>`${x.name} — ${fm(x.value)}`).join('\n')}`),400);
+      const notes=[];
+      if(keptZero.length)notes.push(`Card Ladder had no price (£0) for ${keptZero.length} card${keptZero.length===1?'':'s'}, so your existing price was kept:\n${keptZero.join('\n')}`);
+      if(newZero.length)notes.push(`${newZero.length} new card${newZero.length===1?'':'s'} came in at £0 — type a price in the Collection table once; future imports will keep it:\n${newZero.join('\n')}`);
+      if(flagged.length)notes.push(`Card Ladder marked ${flagged.length} value${flagged.length===1?'':'s'} as an estimate or “no sales found”:\n${flagged.map(x=>`${x.name} — ${fm(x.value)}`).join('\n')}`);
+      if(notes.length)setTimeout(()=>alert(notes.join('\n\n')),400);
     }catch(err){alert('Card Ladder import error: '+err.message);}
     input.value='';
   };
@@ -5352,7 +5361,8 @@ function importCollectrCsv(input){
       const normName=n=>String(n||'').toLowerCase().replace(/\(x\d+\)/g,'').replace(/[^a-z0-9]+/g,' ').trim();
       const collectrNames=new Set(newCollection.map(c=>normName(c.name)));
       const nowOnCollectr=[];
-      (state.collection||[]).filter(c=>c.source==='cardladder').forEach(m=>{newCollection.push(m);const v=parseFloat(m.marketValue)||0;
+      let clValue=0;
+      (state.collection||[]).filter(c=>c.source==='cardladder').forEach(m=>{newCollection.push(m);const v=parseFloat(m.marketValue)||0;clValue+=v;
         portfolioTotals[m.set]=(portfolioTotals[m.set]||0)+v;typeTotals[m.type]=(typeTotals[m.type]||0)+v;totalMarket+=v;totalCost+=parseFloat(m.cost)||0;});
       (state.collection||[]).filter(c=>c.source==='manual').forEach(m=>{
         if(collectrNames.has(normName(m.name))){nowOnCollectr.push(m.name);return;}
@@ -5408,7 +5418,7 @@ function importCollectrCsv(input){
       renderDashboard();
       showPage('collection');
 
-      const gain=totalMarket-totalCost;
+      const gain=totalMarket-clValue-totalCost; // Card Ladder slabs have no cost, so they're left out of gain
       const manualNote=(()=>{const kept=newCollection.filter(c=>c.source==='manual').length;
         const cl=newCollection.filter(c=>c.source==='cardladder').length;
         return (cl?`\n\nKept ${cl} graded card${cl===1?'':'s'} from Card Ladder${skippedGraded?` (ignored ${skippedGraded} graded row${skippedGraded===1?'':'s'} still in Collectr)`:''}.`:'')+(kept?`\n\nKept ${kept} item${kept===1?'':'s'} you added by hand.`:'')+(nowOnCollectr.length?`\n\nNow on Collectr, so your hand-added version was replaced:\n${nowOnCollectr.join('\n')}`:'');})();
