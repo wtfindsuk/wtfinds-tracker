@@ -213,6 +213,10 @@ tr:hover td{background:var(--surface2)}
 .dsum-t .k span{font-weight:400;color:var(--muted)}
 .dsum-t .v{font-size:24px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums;color:var(--c,var(--text))}
 .dsum-t .s{font-size:12.5px;color:var(--text);opacity:.85;line-height:1.45}
+th.ts-th{cursor:pointer;user-select:none;white-space:nowrap}
+th.ts-th:hover{color:var(--text)}
+th.ts-th .ts-ind{opacity:.35;font-size:.85em;margin-left:3px}
+th.ts-th.ts-on .ts-ind{opacity:1}
 .mv-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .mv-bar select,.mv-bar input[type=text]{padding:6px 10px;font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text)}
 .mv-bar input[type=text]{margin-left:auto;min-width:200px}
@@ -417,7 +421,7 @@ tr:hover td{background:var(--surface2)}
     </div>
     <div class="sidebar-footer">
       <div class="sync-status" id="sync-status">Connected to Google Sheets</div>
-      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 18 Dec 2026d</span>
+      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 18 Dec 2026e</span>
       <button class="btn sm" onclick="syncNow()"><i class="ti ti-refresh"></i> Sync now</button>
       <button class="btn sm" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
       <button class="btn sm" onclick="lockTracker()" title="Forget the passcode and clear saved data on this device"><i class="ti ti-lock"></i> Lock</button>
@@ -5834,6 +5838,64 @@ async function init(){
   }
 }
 init();
+
+// ── Click any table heading to sort (tables with their own sorting are left alone) ──
+const TS_MEMORY={};
+function tsKey(table){return table.id||[...table.querySelectorAll('thead th')].map(t=>t.textContent.replace(/[▲▼↕]/g,'').trim()).join('|');}
+function tsVal(td){
+  if(!td)return{n:null,s:''};
+  const inp=td.querySelector('input,select');let t=(inp?inp.value:td.textContent).trim();
+  const raw=t.replace(/[▲▼↕]/g,'').trim();
+  const m=raw.replace(/,/g,'').match(/^[+\-−]?\s*[£$]?\s*[+\-−]?\d+(\.\d+)?/);
+  if(m){const neg=/^[\-−]|^[£$]\s*[\-−]|^\+?[£$]?\s*[\-−]/.test(raw);const v=parseFloat(m[0].replace(/[^\d.]/g,''));return{n:neg?-v:v,s:raw.toLowerCase()};}
+  const d=raw.match(/^(?:[A-Za-z]{3},?\s+)?(\d{1,2})\s+([A-Za-z]{3})[a-z]*\.?(?:\s+(\d{2,4}))?/);
+  if(d){const mi=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(d[2].toLowerCase());if(mi>=0){let y=d[3]?parseInt(d[3]):new Date().getFullYear();if(y<100)y+=2000;return{n:new Date(y,mi,+d[1]).getTime(),s:raw.toLowerCase()};}}
+  const iso=raw.match(/^(\d{4})-(\d{2})-(\d{2})/);if(iso)return{n:new Date(+iso[1],iso[2]-1,+iso[3]).getTime(),s:raw};
+  return{n:null,s:raw.toLowerCase()};
+}
+function tsApply(table,col,dir){
+  const tb=table.tBodies[0];if(!tb)return;
+  // Sort within each section: a short one-cell row (e.g. "Across all games") starts a new section
+  const segs=[{head:null,groups:[]}],tail=[];
+  [...tb.rows].forEach(r=>{
+    const first=(r.cells[0]?.textContent||'').trim(),one=r.cells.length===1&&r.cells[0].colSpan>1;
+    const isDivider=one&&!r.querySelector('table,div,ul')&&first.length<60&&r.style.display!=='none';
+    const isTotal=r.classList.contains('total')||/^total\b/i.test(first)||r.style.fontWeight==='700';
+    const cur=segs[segs.length-1];
+    if(isDivider){segs.push({head:r,groups:[]});return;}
+    if(isTotal){tail.push(r);return;}
+    const isChild=one||first.startsWith('↳')||r.style.display==='none';
+    if(isChild&&cur.groups.length)cur.groups[cur.groups.length-1].push(r);else cur.groups.push([r]);});
+  const cmp=(a,b)=>{const x=tsVal(a[0].cells[col]),y=tsVal(b[0].cells[col]);
+    if(x.n!==null&&y.n!==null)return(x.n-y.n)*dir;if(x.n!==null)return -1;if(y.n!==null)return 1;
+    if(!x.s&&y.s)return 1;if(x.s&&!y.s)return -1;return x.s.localeCompare(y.s,'en',{numeric:true})*dir;};
+  segs.forEach(sg=>{sg.groups.sort(cmp);if(sg.head)tb.appendChild(sg.head);sg.groups.flat().forEach(r=>tb.appendChild(r));});
+  tail.forEach(r=>tb.appendChild(r));
+  const ths=table.tHead?[...table.tHead.rows[0].cells]:[];
+  ths.forEach((th,i)=>{th.classList.toggle('ts-on',i===col);const ind=th.querySelector('.ts-ind');if(ind)ind.textContent=i===col?(dir>0?'▲':'▼'):'↕';});
+}
+function tsPrepare(root){
+  (root||document).querySelectorAll('table').forEach(table=>{
+    if(!table.tHead||!table.tBodies[0]||table.dataset.tsReady)return;
+    const ths=[...table.tHead.rows[0].cells];
+    if(ths.some(th=>th.getAttribute('onclick')||th.classList.contains('sortable')))return; // has its own sorting
+    table.dataset.tsReady='1';
+    ths.forEach((th,i)=>{if(!th.textContent.trim()||th.querySelector('input,select,button'))return;th.classList.add('ts-th');th.title=th.title||'Click to sort';
+      if(!th.querySelector('.ts-ind')){const sp=document.createElement('span');sp.className='ts-ind';sp.textContent='↕';th.appendChild(sp);}});
+    const mem=TS_MEMORY[tsKey(table)];if(mem)tsApply(table,mem.col,mem.dir);
+  });
+}
+document.addEventListener('click',e=>{
+  const th=e.target.closest('th.ts-th');if(!th)return;const table=th.closest('table');
+  const col=[...th.parentNode.cells].indexOf(th),key=tsKey(table),cur=TS_MEMORY[key];
+  // numbers start biggest-first, words A-Z
+  const firstVal=[...table.tBodies[0].rows].map(r=>tsVal(r.cells[col])).find(v=>v.n!==null||v.s);
+  const dir=cur&&cur.col===col?-cur.dir:(firstVal&&firstVal.n!==null?-1:1);
+  TS_MEMORY[key]={col,dir};tsApply(table,col,dir);
+});
+// Tables are redrawn often: make new ones sortable and keep the chosen order
+let tsTimer=null;new MutationObserver(()=>{clearTimeout(tsTimer);tsTimer=setTimeout(()=>tsPrepare(),60);}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('DOMContentLoaded',()=>tsPrepare());
 </script>
 </body>
 </html>
