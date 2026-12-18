@@ -199,6 +199,20 @@ tr:hover td{background:var(--surface2)}
 .psa-ok{color:var(--green)}.psa-bad{color:var(--red)}.psa-warn{color:#B8860B}
 .psa-reasons{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55}
 .psa-g{display:inline-block;min-width:26px;text-align:center;font-weight:700;border-radius:5px;padding:1px 6px;font-size:12px;color:#fff}
+.ty-eq{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.ty-box{flex:1 1 150px;background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px}
+.ty-box.big{border:2px solid currentColor;background:transparent;color:var(--text)}
+.ty-k{font-size:12px;color:var(--muted)}
+.ty-v{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;margin:2px 0}
+.ty-s{font-size:11.5px;color:var(--muted)}
+.ty-op{display:flex;align-items:center;font-size:22px;color:var(--muted);font-weight:300}
+.dsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:1100px){.dsum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dsum-t{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--c,var(--border));border-radius:var(--radius);padding:12px 14px}
+.dsum-t .k{font-size:12px;font-weight:600;color:var(--text);display:flex;justify-content:space-between;gap:6px}
+.dsum-t .k span{font-weight:400;color:var(--muted)}
+.dsum-t .v{font-size:24px;font-weight:700;margin:4px 0 2px;font-variant-numeric:tabular-nums;color:var(--c,var(--text))}
+.dsum-t .s{font-size:12.5px;color:var(--text);opacity:.85;line-height:1.45}
 .mv-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .mv-bar select,.mv-bar input[type=text]{padding:6px 10px;font-size:13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text)}
 .mv-bar input[type=text]{margin-left:auto;min-width:200px}
@@ -372,14 +386,14 @@ tr:hover td{background:var(--surface2)}
         <button class="nav-btn" onclick="showPage('purchases')" id="nav-purchases"><i class="ti ti-shopping-bag"></i> Purchases</button>
       </div>
       <div class="nav-section">
-        <button class="nav-btn" onclick="showPage('collection')" id="nav-collection"><i class="ti ti-stack"></i> Collection</button>
-        <button class="nav-btn" onclick="showPage('collection-movers')" id="nav-collection-movers"><i class="ti ti-trending-up"></i> Price movers</button>
         <button class="nav-btn" onclick="showPage('psa-check')" id="nav-psa-check"><i class="ti ti-ruler-measure"></i> PSA check</button>
+      </div>
+      <div class="nav-section">
+        <button class="nav-btn" onclick="showPage('collection')" id="nav-collection"><i class="ti ti-stack"></i> Collection</button>
         <button class="nav-btn nav-btn-action" onclick="document.getElementById('collectr-csv-input').click()"><i class="ti ti-upload"></i> Import Collectr CSV</button>
         <input type="file" id="collectr-csv-input" accept=".csv" style="display:none" onchange="importCollectrCsv(this)">
-        <button class="nav-btn nav-btn-action" onclick="document.getElementById('cardladder-csv-input').click()" title="Graded cards — prices from real sales"><i class="ti ti-certificate"></i> Import Card Ladder CSV</button>
+        <button class="nav-btn nav-btn-action" onclick="document.getElementById('cardladder-csv-input').click()" title="Graded cards - prices from real sales"><i class="ti ti-certificate"></i> Import Card Ladder CSV</button>
         <input type="file" id="cardladder-csv-input" accept=".csv" style="display:none" onchange="importCardLadderCsv(this)">
-        <button class="nav-btn nav-btn-action" onclick="showPage('add-item')" id="nav-add-item" title="For things Collectr doesn't have yet"><i class="ti ti-pencil-plus"></i> Add item by hand</button>
         <button class="nav-btn" onclick="toggleInventoryInput()" id="nav-inventory-btn"><i class="ti ti-building-store"></i> Inventory value</button>
         <div id="nav-inventory-panel" style="display:none;padding:4px 10px 8px">
           <input type="number" id="nav-inventory-input" step="0.01" min="0" placeholder="£0.00" style="width:100%;padding:5px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);color:var(--text);font-size:13px" onkeydown="if(event.key==='Enter'){event.preventDefault();commitInventoryValue();}else if(event.key==='Escape'){toggleInventoryInput();}"><div style="font-size:10px;color:var(--muted);margin-top:3px">Press Enter to save · Esc to cancel</div>
@@ -403,7 +417,7 @@ tr:hover td{background:var(--surface2)}
     </div>
     <div class="sidebar-footer">
       <div class="sync-status" id="sync-status">Connected to Google Sheets</div>
-      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 8 Dec 2026</span>
+      <span style="font-size:10px;color:var(--muted)" title="If this date is old, press Ctrl+F5 to load the latest version">v 18 Dec 2026d</span>
       <button class="btn sm" onclick="syncNow()"><i class="ti ti-refresh"></i> Sync now</button>
       <button class="btn sm" onclick="exportCSV()"><i class="ti ti-file-spreadsheet"></i> Export CSV</button>
       <button class="btn sm" onclick="lockTracker()" title="Forget the passcode and clear saved data on this device"><i class="ti ti-lock"></i> Lock</button>
@@ -436,10 +450,6 @@ tr:hover td{background:var(--surface2)}
         <div style="position:relative;height:220px"><canvas id="netTimelineChart"></canvas></div>
       </div>
       <div id="dash-fin-metrics" style="display:none;margin-top:10px"></div>
-
-      <!-- TAX YEAR -->
-      <div class="dash-section-title" style="margin-top:18px">Tax year</div>
-      <div id="dash-tax-year" style="margin-bottom:14px"></div>
 
       <!-- SALES SECTION -->
       <div class="dash-section-title" style="margin-top:18px">Sales</div>
@@ -505,6 +515,10 @@ tr:hover td{background:var(--surface2)}
           <div style="position:relative;height:180px"><canvas id="volChart"></canvas></div>
         </div>
       </div>
+
+      <!-- TAX YEAR -->
+      <div class="dash-section-title" style="margin-top:18px">Tax year</div>
+      <div id="dash-tax-year" style="margin-bottom:14px"></div>
 
       <!-- BY GAME + BY SET -->
       <div class="dash-section-title">By game</div>
@@ -762,6 +776,7 @@ tr:hover td{background:var(--surface2)}
     <!-- COLLECTION PAGE -->
     <div id="page-collection" class="page">
       <div class="page-title">Collection &amp; inventory</div>
+      <div class="mv-seg coll-sub" style="margin-bottom:14px"><button data-p="collection" onclick="showPage('collection')">Collection</button><button data-p="collection-movers" onclick="showPage('collection-movers')">Price movers</button><button data-p="set-costs" onclick="showPage('set-costs')">Set costs</button><button data-p="add-item" onclick="showPage('add-item')">Add item by hand</button></div>
       <div class="tab-row">
         <button class="tab active" onclick="showCollTab('all')" id="ctab-all">All</button>
         <button class="tab" onclick="showCollTab('sealed')" id="ctab-sealed">Sealed</button>
@@ -804,6 +819,7 @@ tr:hover td{background:var(--surface2)}
 
     <div id="page-collection-movers" class="page">
       <div class="page-title">Price movers</div>
+      <div class="mv-seg coll-sub" style="margin-bottom:14px"><button data-p="collection" onclick="showPage('collection')">Collection</button><button data-p="collection-movers" onclick="showPage('collection-movers')">Price movers</button><button data-p="set-costs" onclick="showPage('set-costs')">Set costs</button><button data-p="add-item" onclick="showPage('add-item')">Add item by hand</button></div>
       <div class="mv-bar">
         <div class="mv-seg" id="mv-period">
           <button data-v="7" onclick="mvSet('period','7')">This week</button>
@@ -819,8 +835,15 @@ tr:hover td{background:var(--surface2)}
       </div>
       <div id="mv-page"></div>
     </div>
+    <div id="page-set-costs" class="page">
+      <div class="page-title">Set costs</div>
+      <div class="mv-seg coll-sub" style="margin-bottom:14px"><button data-p="collection" onclick="showPage('collection')">Collection</button><button data-p="collection-movers" onclick="showPage('collection-movers')">Price movers</button><button data-p="set-costs" onclick="showPage('set-costs')">Set costs</button><button data-p="add-item" onclick="showPage('add-item')">Add item by hand</button></div>
+      <div id="set-costs-page"></div>
+    </div>
+
     <div id="page-add-item" class="page">
       <div class="page-title">Add item by hand</div>
+      <div class="mv-seg coll-sub" style="margin-bottom:14px"><button data-p="collection" onclick="showPage('collection')">Collection</button><button data-p="collection-movers" onclick="showPage('collection-movers')">Price movers</button><button data-p="set-costs" onclick="showPage('set-costs')">Set costs</button><button data-p="add-item" onclick="showPage('add-item')">Add item by hand</button></div>
       <div style="font-size:12.5px;color:var(--muted);margin:-6px 0 12px;max-width:640px">For cards or products Collectr doesn’t list yet. They count towards your collection value straight away and stay put when you import from Collectr. Once Collectr has the item (same name), the import swaps your hand-added one for Collectr’s and tells you.</div>
       <div class="card">
         <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:6px">
@@ -857,7 +880,7 @@ tr:hover td{background:var(--surface2)}
           <div class="form-group"><label style="font-size:11px">Current market value (£)</label><input type="number" id="ci-value" step="0.01" min="0" placeholder="0.00" style="width:100%;padding:5px 8px;font-size:13px"></div>
         </div>
         <div class="form-group"><label style="font-size:11px">Price tracking URL (optional)</label><input type="text" id="ci-url" placeholder="e.g. https://www.ebay.co.uk/sch/..." style="padding:5px 8px;font-size:13px"></div>
-        <div class="form-group"><label style="font-size:11px">Notes (optional)</label><input type="text" id="ci-notes" placeholder="e.g. PSA 10, BGS 9.5 — then any notes" style="padding:5px 8px;font-size:13px"></div>
+        <div class="form-group"><label style="font-size:11px">Notes (optional)</label><input type="text" id="ci-notes" placeholder="e.g. PSA 10, BGS 9.5 - then any notes" style="padding:5px 8px;font-size:13px"></div>
         <div class="btn-row"><button class="btn primary" onclick="addCollectionItem()"><i class="ti ti-check"></i> Add to collection</button></div>
       </div>
     </div>
@@ -937,8 +960,14 @@ tr:hover td{background:var(--surface2)}
         <div class="settings-row"><label>Other fee (%)</label><input type="number" id="set-ot" step="0.1" onchange="saveSettings()"></div>
       </div>
       <div class="card" style="margin-bottom:14px">
+        <div class="card-title">Paydays</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Payday is the 28th (earlier for weekends and bank holidays). If you get paid early, e.g. at Christmas, add the date here and all pay-period figures move with it.</div>
+        <div id="payday-overrides"></div>
+        <div class="settings-row"><label>Paid early on</label><input type="date" id="payday-add"><button class="btn sm" onclick="paydayAdd()">Add</button></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
         <div class="card-title">Card Ladder import</div>
-        <div class="settings-row"><label>Card Ladder values are in</label><select id="set-cl-cur" onchange="state.settings.clCurrency=this.value;scheduleSave('Settings')"><option value="USD">US dollars — convert to £</option><option value="GBP">Pounds — use as they are</option></select></div>
+        <div class="settings-row"><label>Card Ladder values are in</label><select id="set-cl-cur" onchange="state.settings.clCurrency=this.value;scheduleSave('Settings')"><option value="USD">US dollars - convert to £</option><option value="GBP">Pounds - use as they are</option></select></div>
       </div>
       <div class="card" style="margin-bottom:14px">
         <div class="card-title">Packaging unit costs (£)</div>
@@ -1075,7 +1104,7 @@ async function loadFromSheets(){
     if(data.Collection&&data.Collection.length>1){
       state.collection=data.Collection.slice(1).map(r=>({id:r[0],name:r[1],type:r[2],game:r[3],status:r[4],set:r[5]||'',cn:r[6]||'',cost:parseFloat(r[7])||0,marketValue:parseFloat(r[8])||0,priceUrl:r[9]||'',notes:r[10]||'',added:r[11]?dayKey(r[11]):'',source:r[12]||'',cardSet:r[13]||'',cert:r[14]?String(r[14]):''})).filter(c=>c.name);
     }
-    if(data.Settings&&data.Settings.length>1){const map={};data.Settings.slice(1).forEach(r=>{if(r[0])map[r[0]]=r[1];});if(map.realisePct!==undefined&&map.realisePct!=='')state.settings.realisePct=parseFloat(map.realisePct)||82;if(map.clCurrency)state.settings.clCurrency=String(map.clCurrency);
+    if(data.Settings&&data.Settings.length>1){const map={};data.Settings.slice(1).forEach(r=>{if(r[0])map[r[0]]=r[1];});if(map.realisePct!==undefined&&map.realisePct!=='')state.settings.realisePct=parseFloat(map.realisePct)||82;if(map.clCurrency)state.settings.clCurrency=String(map.clCurrency);try{if(map.packCards)state.settings.packCards=JSON.parse(map.packCards);}catch(e){}try{if(map.paydayOverrides)state.settings.paydayOverrides=JSON.parse(map.paydayOverrides);}catch(e){}
       try{if(map.debts)state.settings.debts=JSON.parse(map.debts);}catch(e){}try{if(map.debtHistory)state.settings.debtHistory=JSON.parse(map.debtHistory);}catch(e){}if(map.cmFee!==undefined)state.settings.cmFee=parseFloat(map.cmFee)||5;if(map.ebFee!==undefined)state.settings.ebFee=parseFloat(map.ebFee)||12;if(map.otFee!==undefined)state.settings.otFee=parseFloat(map.otFee)||0;if(map.inventoryValue!==undefined)state.settings.inventoryValue=parseFloat(map.inventoryValue)||0;try{state.settings.inventoryHistory=map.inventoryHistory?JSON.parse(map.inventoryHistory):[];}catch(e){state.settings.inventoryHistory=[];}try{if(map.releaseFeeds)state.settings.releaseFeeds=JSON.parse(map.releaseFeeds);}catch(e){}}
     if(data.Packaging&&data.Packaging.length>1){state.packaging=data.Packaging.slice(1).map(r=>({name:r[0],cost:parseFloat(r[1])||0})).filter(p=>p.name);}
     if(data.Postage&&data.Postage.length>1){state.postage=data.Postage.slice(1).map(r=>({name:r[0],cost:parseFloat(r[1])||0})).filter(p=>p.name);}
@@ -1133,14 +1162,14 @@ async function loadFromSheets(){
     repairOrphanedSnapshots();
   }catch(e){
     if(e instanceof AuthError){setSyncStatus('Locked','err');throw e;}
-    setSyncStatus('Offline — changes saved locally','err');
+    setSyncStatus('Offline - changes saved locally','err');
     try{const raw=localStorage.getItem('cardtracker_v1');if(raw)state=JSON.parse(raw);}catch(e2){}
   }
 }
 
 async function saveSheetData(sheetName,headers,rows){
   try{setSyncStatus('Saving...','syncing');await sheetsPost({action:'save',sheet:sheetName,rows:[headers,...rows]});setSyncStatus('Synced with Google Sheets','ok');}
-  catch(e){setSyncStatus(e instanceof AuthError?'Locked — not saved, reload and enter passcode':'Sync failed — saved locally','err');}
+  catch(e){setSyncStatus(e instanceof AuthError?'Locked - not saved, reload and enter passcode':'Sync failed - saved locally','err');}
   try{localStorage.setItem('cardtracker_v1',JSON.stringify(state));}catch(e){}
 }
 function scheduleSave(sheetName){saveQueue[sheetName]=true;clearTimeout(saveTimer);saveTimer=setTimeout(()=>flushSaves(),800);}
@@ -1175,7 +1204,7 @@ async function flushSaves(){
         await saveSheetData('Snapshots',allKeys,dataRows);
       }
     }
-    if(sheet==='Settings') await saveSheetData('Settings',['Key','Value'],[['cmFee',state.settings.cmFee],['ebFee',state.settings.ebFee],['otFee',state.settings.otFee],['inventoryValue',state.settings.inventoryValue||0],['inventoryHistory',JSON.stringify(state.settings.inventoryHistory||[])],['releaseFeeds',JSON.stringify(state.settings.releaseFeeds||DEFAULT_FEEDS)],['realisePct',state.settings.realisePct??82],['clCurrency',state.settings.clCurrency||'USD'],['debts',JSON.stringify(state.settings.debts||[])],['debtHistory',JSON.stringify(state.settings.debtHistory||[])]]);
+    if(sheet==='Settings') await saveSheetData('Settings',['Key','Value'],[['cmFee',state.settings.cmFee],['ebFee',state.settings.ebFee],['otFee',state.settings.otFee],['inventoryValue',state.settings.inventoryValue||0],['inventoryHistory',JSON.stringify(state.settings.inventoryHistory||[])],['releaseFeeds',JSON.stringify(state.settings.releaseFeeds||DEFAULT_FEEDS)],['realisePct',state.settings.realisePct??82],['packCards',JSON.stringify(state.settings.packCards||{})],['paydayOverrides',JSON.stringify(state.settings.paydayOverrides||{})],['clCurrency',state.settings.clCurrency||'USD'],['debts',JSON.stringify(state.settings.debts||[])],['debtHistory',JSON.stringify(state.settings.debtHistory||[])]]);
     if(sheet==='Packaging') await saveSheetData('Packaging',['Name','Cost'],state.packaging.map(p=>[p.name,p.cost]));
     if(sheet==='Postage') await saveSheetData('Postage',['Name','Cost'],state.postage.map(p=>[p.name,p.cost]));
   }
@@ -1183,7 +1212,7 @@ async function flushSaves(){
 async function syncNow(){try{await loadFromSheets();renderDashboard();}catch(e){if(e instanceof AuthError){setKey('');location.reload();}else throw e;}}
 
 // ---- HELPERS ----
-function fm(v){const n=parseFloat(v)||0;return(n<-0.004?'−':'')+'£'+Math.abs(n).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fm(v){const n=parseFloat(v)||0;return(n<-0.004?'-':'')+'£'+Math.abs(n).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function fd(d){
   if(!d)return'';
   // Handle Date objects, numbers (Excel serial), and strings
@@ -1196,7 +1225,7 @@ function fd(d){
   // DD/MM/YYYY
   m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
   if(m) return new Date(parseInt(m[3]),parseInt(m[2])-1,parseInt(m[1])).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'});
-  // MM/DD/YYYY or other — try native parse as fallback
+  // MM/DD/YYYY or other - try native parse as fallback
   const dd = new Date(d);
   if(!isNaN(dd)) return dd.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'});
   return s;
@@ -1242,7 +1271,7 @@ function checkBuyerVIP(){
 
   if(buyer&&buyer.orders>=2){
     alertEl.style.display='flex';
-    msg.textContent=`${buyer.username} is a repeat buyer — ${buyer.orders} orders, ${fm(buyer.totalSpend)} spent. Consider a personal note.`;
+    msg.textContent=`${buyer.username} is a repeat buyer - ${buyer.orders} orders, ${fm(buyer.totalSpend)} spent. Consider a personal note.`;
   } else {
     alertEl.style.display='none';
   }
@@ -1369,7 +1398,7 @@ function toggleInventoryInput(){
 // ===== Upcoming releases (Card Atlas calendar feeds, fetched via the Apps Script) =====
 const DEFAULT_FEEDS=['https://cardatlas.app/blog/releases/feed/category-tcg.ics'];
 const RELEASE_GAMES=[['pokemon',/pok[eé]mon/i,'Pokémon','#185FA5'],['mtg',/magic: the gathering|\bmtg\b/i,'MTG','#534AB7'],['onepiece',/one piece/i,'One Piece','#D85A30'],['cyberpunk',/cyberpunk/i,'Cyberpunk','#B8860B']];
-// Bandai's own One Piece product list — always loaded, not part of the editable Card Atlas feeds
+// Bandai's own One Piece product list - always loaded, not part of the editable Card Atlas feeds
 const BANDAI_OP_URL='https://en.onepiece-cardgame.com/products/?view=detail';
 const OP_SKIP_RE=/sleeve|playmat|storage box|card case|deck case|binder|play sheet|dice/i;
 const POKECOTTAGE_URL='https://pokecottage.com/pokemon-set-release-calendar';
@@ -1414,7 +1443,7 @@ function parseChoomdex(html){
   const seen={},out=[];
   doc.querySelectorAll('a[href*="/item/"]').forEach(a=>{
     const href=a.getAttribute('href')||'';
-    if(/\/item\/tcg-card-/i.test(href))return; // single cards — sealed products only
+    if(/\/item\/tcg-card-/i.test(href))return; // single cards - sealed products only
     // Read the link's pieces (date / name / category / countdown) separately
     const c=a.cloneNode(true);c.querySelectorAll('*').forEach(el=>el.appendChild(doc.createTextNode(' | ')));
     const t=(c.textContent||'').replace(/\s+/g,' ');
@@ -1502,7 +1531,7 @@ async function loadReleases(){
     try{const j=await sheetsCall({action:'feed',url});
       if(!j.ok){errors.push(`${label(url)}: ${why(j.error)}`);sources.push({label:label(url),error:why(j.error)});return;}
       const list=extra(url)?extra(url)[2](j.text):parseIcs(j.text);
-      if(extra(url)&&!list.length){errors.push(`${label(url)}: no release dates found — the site may have changed its page`);sources.push({label:label(url),error:'no release dates found'});return;}
+      if(extra(url)&&!list.length){errors.push(`${label(url)}: no release dates found - the site may have changed its page`);sources.push({label:label(url),error:'no release dates found'});return;}
       list.forEach(e=>{if(!seen[e.uid]){seen[e.uid]=1;events.push(e);}});
       sources.push({label:label(url),count:list.length});
     }catch(e){errors.push(`${label(url)}: ${e.message||e}`);sources.push({label:label(url),error:String(e.message||e)});}
@@ -1552,13 +1581,14 @@ function saveReleaseFeeds(){
   state.settings.releaseFeeds=v.length?v:DEFAULT_FEEDS;scheduleSave('Settings');
   releasesState.editing=false;releasesState.events=null;renderReleases();renderReleasesPage();loadReleases();
 }
-// Dashboard: one tile per game — the next thing coming out
+// Dashboard: one tile per game - the next thing coming out
 function renderReleases(){
   const el=document.getElementById('dash-releases');if(!el)return;
   const head=`<div class="rel-strip-head"><div class="dash-section-title" style="margin:0">Next releases</div><a href="#" onclick="event.preventDefault();showPage('releases')" style="font-size:12px;color:var(--muted)">Full calendar →</a></div>`;
   if(releasesState.events===null){el.innerHTML=`${head}<div class="rel-strip">${RELEASE_GAMES.map(g=>`<div class="rel-tile empty" style="--gc:${g[3]}"><div class="rel-tile-game">${g[2]}</div><div class="rel-tile-when">Loading…</div></div>`).join('')}</div>`;return;}
   const t=relToday();
-  const tiles=RELEASE_GAMES.map(g=>{
+  const nextOf=g=>{const n=releasesState.events.filter(e=>e.game===g[2]&&e.date>=t).sort((a,b)=>a.date-b.date)[0];return n?n.date.getTime():Infinity;};
+  const tiles=RELEASE_GAMES.slice().sort((a,b)=>nextOf(a)-nextOf(b)).map(g=>{
     const up=releasesState.events.filter(e=>e.game===g[2]&&e.date>=t);
     if(!up.length)return`<div class="rel-tile empty" style="--gc:${g[3]}" onclick="showPage('releases')"><div class="rel-tile-game">${g[2]}</div><div class="rel-tile-when">No dates yet</div></div>`;
     const day=up.filter(e=>e.date.getTime()===up[0].date.getTime()).sort((a,b)=>relRank(a)-relRank(b));
@@ -1569,7 +1599,7 @@ function renderReleases(){
       <div class="rel-tile-date">${e.date.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}</div>
       <div class="rel-tile-title">${relEsc(e.title)}</div>
       ${day.length>1?`<div class="rel-tile-more">+${day.length-1} more that day</div>`:''}</div>`;}).join('');
-  const err=releasesState.errors.length?`<div style="font-size:11px;color:var(--red);margin-top:6px">Some release sources didn’t load — see the Release calendar page.</div>`:'';
+  const err=releasesState.errors.length?`<div style="font-size:11px;color:var(--red);margin-top:6px">Some release sources didn’t load - see the Release calendar page.</div>`:'';
   el.innerHTML=`${head}<div class="rel-strip">${tiles}</div>${err}`;
 }
 // Full page: filter chips, grouped by month
@@ -1577,12 +1607,12 @@ function renderReleasesPage(){
   const el=document.getElementById('releases-page');if(!el)return;
   const st=releasesState;
   const feedsEditor=st.editing?`<div style="margin-top:10px;font-size:12px">
-      <div style="color:var(--muted);margin-bottom:4px">Extra Card Atlas calendars (.ics), one per line — must be on cardatlas.app.</div>
+      <div style="color:var(--muted);margin-bottom:4px">Extra Card Atlas calendars (.ics), one per line - must be on cardatlas.app.</div>
       <textarea id="release-feeds-input" rows="3" style="width:100%;font-size:12px;padding:6px">${relEsc(((state.settings.releaseFeeds&&state.settings.releaseFeeds.length)?state.settings.releaseFeeds:DEFAULT_FEEDS).join('\n'))}</textarea>
       <div style="margin-top:6px;display:flex;gap:6px"><button class="btn sm primary" onclick="saveReleaseFeeds()">Save</button><button class="btn sm" onclick="toggleReleaseFeeds()">Cancel</button></div></div>`:'';
   const sourcesCard=`<div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><div class="card-title" style="margin:0">Sources</div><button class="btn sm" onclick="toggleReleaseFeeds()">Edit Card Atlas feeds</button></div>
     <div class="rel-sources">${(st.sources||[]).length?st.sources.map(x=>`<div><span>${relEsc(x.label)}</span><span style="color:${x.error?'var(--red)':'var(--muted)'}">${x.error?relEsc(x.error):`${x.count} dates`}</span></div>`).join(''):'<div><span>Loading…</span></div>'}</div>
-    <div style="font-size:11px;color:var(--muted);margin-top:8px">Refreshed every 6 hours. One Piece dates come from Bandai (English edition), cross-checked with Man of Games so nothing is missed — a set listed by both shows once; Cyberpunk shows sealed products only; sleeves and playmats are left out.</div>${feedsEditor}</div>`;
+    <div style="font-size:11px;color:var(--muted);margin-top:8px">Refreshed every 6 hours. One Piece dates come from Bandai (English edition), cross-checked with Man of Games so nothing is missed - a set listed by both shows once; Cyberpunk shows sealed products only; sleeves and playmats are left out.</div>${feedsEditor}</div>`;
   if(st.events===null){el.innerHTML=`<div class="card" style="color:var(--muted);font-size:13px">Loading release calendar…</div>${sourcesCard}`;return;}
   const t=relToday(),DAY=86400000,from=new Date(t.getTime()-30*DAY);
   const inWin=st.events.filter(e=>e.date>=from);
@@ -1633,7 +1663,7 @@ function commitInventoryValue(){
   showToast(`Inventory value saved: ${fm(state.settings.inventoryValue)}`);
 }
 
-// ===== Net position over time (profit − spend + collection value) =====
+// ===== Net position over time (profit - spend + collection value) =====
 let netTimelineInst=null,netRange=0;
 function setNetRange(d){netRange=d;[30,90,0].forEach(k=>{const b=document.getElementById('net-range-'+k);if(b)b.className='btn sm'+(k===d?' active-snap':'');});renderNetTimeline();}
 function netDailySeries(){
@@ -1678,12 +1708,10 @@ function renderNetTimeline(){
       <div style="font-size:11px;color:var(--muted)">${sub}</div></div>`;
   if(sumEl) sumEl.innerHTML=
     chip('Now',fm(last.net),'matches the tile above',col(last.net))+
-    chip('Change',signed(chg),`since ${lbl(first.d)}`,col(chg))+
-    (best?chip('Best day',signed(best.dl),lbl(pts[best.i].d),col(best.dl)):'')+
-    (worst?chip('Worst day',signed(worst.dl),lbl(pts[worst.i].d),col(worst.dl)):'');
+    chip('Change',signed(chg),`since ${lbl(first.d)}`,col(chg));
   const inv=parseFloat(state.settings.inventoryValue)||0;
   const ih=(state.settings.inventoryHistory||[]).filter(x=>x&&x.d).sort((a,b)=>a.d.localeCompare(b.d));
-  if(tipEl) tipEl.innerHTML=infoTip(`Each day: all-time sales profit − all-time spend + collection value (latest Collectr import) + inventory value — the same as the Net position tile. Starts at your first Collectr import (${lbl(all[0].d)}). Inventory value has only been recorded ${ih.length?'since '+parseDateToObj(ih[0].d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'from your next change'}; earlier days use ${ih.length?'the first value recorded':'today\'s value'}. Big jumps usually mean a Collectr import revalued the collection, or a large purchase.`);
+  if(tipEl) tipEl.innerHTML=infoTip(`Each day: all-time sales profit - all-time spend + collection value (latest Collectr import) + inventory value - the same as the Net position tile. Starts at your first Collectr import (${lbl(all[0].d)}). Inventory value has only been recorded ${ih.length?'since '+parseDateToObj(ih[0].d).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'from your next change'}; earlier days use ${ih.length?'the first value recorded':'today\'s value'}. Big jumps usually mean a Collectr import revalued the collection, or a large purchase.`);
   const G='#1D9E75',R='#D85A30';
   if(netTimelineInst)netTimelineInst.destroy();
   netTimelineInst=new Chart(canvas.getContext('2d'),{type:'line',
@@ -1698,7 +1726,7 @@ function renderNetTimeline(){
         afterBody:it=>{const p=pts[it[0]?.dataIndex];if(!p)return[];const o=[`Collection: ${fm(p.coll)}`,`Inventory: ${fm(p.inv)}`];if(p.p)o.push(`Sales profit that day: ${signed(p.p)}`);if(p.s)o.push(`Spent that day: ${fm(p.s)}`);return o;}}}},
       scales:{x:{grid:{display:false},ticks:{font:{size:11},maxTicksLimit:8,maxRotation:0}},
         y:{suggestedMin:Math.min(0,...pts.map(p=>p.net)),suggestedMax:Math.max(0,...pts.map(p=>p.net)),grid:{color:c=>c.tick.value===0?'rgba(128,128,128,0.45)':'rgba(128,128,128,0.08)',lineWidth:c=>c.tick.value===0?1.5:1},
-          ticks:{callback:v=>(v<0?'−':'')+'£'+Math.abs(v).toLocaleString('en-GB'),font:{size:11},maxTicksLimit:6}}}}});
+          ticks:{callback:v=>(v<0?'-':'')+'£'+Math.abs(v).toLocaleString('en-GB'),font:{size:11},maxTicksLimit:6}}}}});
 }
 
 let collView='chart';
@@ -1729,9 +1757,9 @@ function renderCollByPortfolio(){
   const sorted=Object.entries(groups).sort((a,b)=>b[1].market-a[1].market);
 
   if(collView==='chart'){
-    // Chart — value per portfolio from snapshots
+    // Chart - value per portfolio from snapshots
     const snaps=state.snapshots||[];
-    if(!snaps.length){el.innerHTML='<div class="empty">No snapshot data yet — import a Collectr CSV first</div>';return;}
+    if(!snaps.length){el.innerHTML='<div class="empty">No snapshot data yet - import a Collectr CSV first</div>';return;}
     const labels=snaps.map(s=>fd(s.Date||s.date));
     const PORTFOLIO_COLORS=['#185FA5','#1D9E75','#534AB7','#D85A30','#BA7517','#DC2626','#0BC4C4','#9333EA','#065F46','#92400E'];
     const portfolioKeys=[...new Set(snaps.flatMap(s=>Object.keys(s).filter(k=>k.startsWith('Portfolio_'))))];
@@ -1826,7 +1854,7 @@ function showSaleToast(sale, profit, articleCount, invMsg){
   // Repeat buyer
   if(sale.username){
     const buyerSales=state.sales.filter(s=>(s.username||'').trim().toLowerCase()===(sale.username||'').trim().toLowerCase());
-    if(buyerSales.length>1) tips.push(`⭐ Repeat buyer — ${buyerSales.length} orders from ${sale.username}`);
+    if(buyerSales.length>1) tips.push(`⭐ Repeat buyer - ${buyerSales.length} orders from ${sale.username}`);
   }
 
   // Game breakdown tips
@@ -1848,7 +1876,7 @@ function showSaleToast(sale, profit, articleCount, invMsg){
   const avgProfit=allProfits.length>1?allProfits.reduce((a,b)=>a+b,0)/allProfits.length:0;
   if(!isLoss&&avgProfit>0){
     if(profit>avgProfit*1.5) tips.push(`🚀 ${Math.round(profit/avgProfit*100-100)}% above your average sale profit`);
-    else if(profit<avgProfit*0.5) tips.push(`📉 Below average — typical sale nets ${fm(avgProfit)}`);
+    else if(profit<avgProfit*0.5) tips.push(`📉 Below average - typical sale nets ${fm(avgProfit)}`);
   }
 
   // Weekly performance vs last week
@@ -1875,7 +1903,7 @@ function showSaleToast(sale, profit, articleCount, invMsg){
     else tips.push(`📉 Behind last week's pace (${fm(thisWeekRev)} vs ${fm(lastWeekRev)})`);
   }
 
-  // Monthly performance — how close to beating last month?
+  // Monthly performance - how close to beating last month?
   const curKey=payPeriodKey(now2);
   const thisMonth=payPeriodRange(curKey).start;
   const lastMonthStart=payPeriodRange(shiftPeriodKey(curKey,-1)).start;
@@ -1891,7 +1919,7 @@ function showSaleToast(sale, profit, articleCount, invMsg){
   }
 
   // Today's order count milestone
-  if(todaySales.length===10) tips.push(`🎉 10 sales today — great day!`);
+  if(todaySales.length===10) tips.push(`🎉 10 sales today - great day!`);
   else if(todaySales.length===5) tips.push(`✌️ 5 sales today`);
 
   tipsEl.innerHTML=tips.map(tip=>`<div class="toast-tip">${tip}</div>`).join('');
@@ -1943,12 +1971,15 @@ function showPage(id){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
-  document.getElementById('nav-'+id).classList.add('active');
+  const navId={'collection-movers':'collection','add-item':'collection','set-costs':'collection'}[id]||id;
+  document.getElementById('nav-'+navId)?.classList.add('active');
+  document.querySelectorAll('.coll-sub button').forEach(b=>b.classList.toggle('on',b.dataset.p===id));
   if(id==='dashboard'){sopReturnCards();renderDashboard();}
   if(id==='sales')renderSalesTable();
   if(id==='purchases'){renderPurchasesTable(purchaseTab);renderSupplierSummary();renderMonthlyBudget();renderRecentPurchases();renderBudgetBreakdown();}
   if(id==='collection')renderCollectionTable(collTab);
   if(id==='collection-movers') renderMoversPage();
+  if(id==='set-costs') renderSetCostsPage();
   if(id==='releases') renderReleasesPage();
   if(id==='state-of-play') renderStateOfPlay();
   if(id==='psa-check') renderPsaPage();
@@ -2043,13 +2074,13 @@ function renderDashboard(){
   const stockNeeded=avgMargin>0&&netPosition<0?Math.abs(netPosition)/avgMargin:null;
   const inventoryPct=stockNeeded&&inventoryValue>0?(stockNeeded/inventoryValue*100):null;
 
-  // Net position tile — merged with sellthrough and projection
+  // Net position tile - merged with sellthrough and projection
   const periodStart=getCurrentPayPeriodStart();
   const budgetSpend=budgetSpendBetween(periodStart,null);
   const budgetCarry=getBudgetCarry();
   const SB=MONTHLY_BUDGET; // Spend bar always measures against the plain monthly budget; carried overspend only affects Remaining
 
-  // Period profit (sales profit since payday) — declared before remaining which uses it
+  // Period profit (sales profit since payday) - declared before remaining which uses it
   const periodProfit=state.sales
     .filter(s=>s.date&&parseDateToObj(s.date)>=periodStart)
     .reduce((a,s)=>a+calcSaleProfit(s),0);
@@ -2068,7 +2099,7 @@ function renderDashboard(){
   const effSeg2=effPct>33.33?Math.min((effPct-33.33),33.33)/33.33*100:0;
   const effSeg3=effPct>66.66?(effPct-66.66)/33.33*100:0;
   const effPctLabel=(totalSpend>0?(totalProfit/totalSpend*100):0).toFixed(1)+'%';
-  const effBarHtml=`<div style="color:var(--muted)">All-time efficiency</div>
+  const effBarHtml=`<div style="color:var(--muted)" title="All-time sales profit divided by all-time spend">Paid back</div>
     <div style="display:flex;align-items:center;gap:8px">
       <div style="flex:1;height:7px;display:flex;gap:2px">
         <div style="flex:1;background:var(--surface2);border-radius:2px;overflow:hidden"><div style="height:100%;width:${effSeg1}%;background:${effColor}"></div></div>
@@ -2076,7 +2107,8 @@ function renderDashboard(){
         <div style="flex:1;background:var(--surface2);border-radius:2px;overflow:hidden"><div style="height:100%;width:${effSeg3}%;background:${effColor}"></div></div>
       </div>
       <span style="font-weight:600;color:${effColor};white-space:nowrap;min-width:50px">${effPctLabel}</span>
-    </div>`;
+    </div>
+    <div style="grid-column:1/-1;font-size:11px;color:var(--muted);margin:-2px 0 2px">All time: sales profit ÷ everything you've spent. Every £1 spent has brought back ${fm(totalSpend>0?totalProfit/totalSpend:0)} in profit${totalProfit>=totalSpend?' - fully paid back':''}.</div>`;
 
   const budgetOver=budgetSpend>SB;
   const budgetDouble=budgetSpend>SB*2;
@@ -2086,7 +2118,7 @@ function renderDashboard(){
   const redPct=budgetDouble?Math.min((budgetSpend-SB*2)/SB*100,100):0;
   const budgetColor=budgetDouble?'var(--red)':budgetOver?'#f59e0b':budgetNear?'#f59e0b':'var(--green)';
 
-  // Collection value change since payday — use Snapshots tab TotalMarket
+  // Collection value change since payday - use Snapshots tab TotalMarket
   let collValueChange=null;
   if(state.snapshots&&state.snapshots.length){
     const sorted=[...state.snapshots].sort((a,b)=>{
@@ -2106,9 +2138,9 @@ function renderDashboard(){
   const verdict=remaining>=0
     ? '<span style="color:var(--green);font-weight:600">'+fm(remaining)+' left to spend</span> this period'
     : '<span style="color:var(--red);font-weight:600">Still '+fm(-remaining)+' over budget</span>';
-  const sumParts=[fm(MONTHLY_BUDGET)+' budget','+ '+fm(periodProfit)+' profit','− '+fm(budgetSpend)+' spent'];
-  if(budgetCarry>0) sumParts.push('<span title="'+budgetCarryNote().replace(/"/g,'&quot;')+'" style="text-decoration:underline dotted;cursor:help">− '+fm(budgetCarry)+' overspend carried from earlier periods</span>');
-  const periodSummary=verdict+'<div style="color:var(--muted);margin-top:3px">'+sumParts.join(' ')+' = '+(remaining<0?'−':'')+fm(Math.abs(remaining))+'</div>';
+  const sumParts=[fm(MONTHLY_BUDGET)+' budget','+ '+fm(periodProfit)+' profit','- '+fm(budgetSpend)+' spent'];
+  if(budgetCarry>0) sumParts.push('<span title="'+budgetCarryNote().replace(/"/g,'&quot;')+'" style="text-decoration:underline dotted;cursor:help">- '+fm(budgetCarry)+' overspend carried from earlier periods</span>');
+  const periodSummary=verdict+'<div style="color:var(--muted);margin-top:3px">'+sumParts.join(' ')+' = '+(remaining<0?'-':'')+fm(Math.abs(remaining))+'</div>';
 
   document.getElementById('dash-net-position').innerHTML=`
     <div class="net-tile" style="border-color:${netPosition>=0?'var(--green)':'var(--red)'}">
@@ -2116,7 +2148,7 @@ function renderDashboard(){
         <div style="min-width:160px">
           <div class="net-tile-label">Net position</div>
           <div class="net-tile-value ${netPosition>=0?'pos':'neg'}" style="font-size:26px">${(netPosition>=0?'+':'')+fm(netPosition)}</div>
-          <div style="font-size:11px;color:var(--muted);margin-top:3px">profit + collection + inventory − spend</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px">profit + collection + inventory - spend</div>
           <div style="margin-top:8px;display:flex;gap:16px;flex-wrap:wrap">
             <div><div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.05em">Total spend</div><div style="font-size:13px;font-weight:600;color:#555">${fm(totalSpend)}</div></div>
             <div><div style="font-size:10px;color:#555;text-transform:uppercase;letter-spacing:0.05em">Profit</div><div style="font-size:13px;font-weight:600;color:#555">${fm(totalProfit)}</div></div>
@@ -2182,7 +2214,7 @@ function renderSetPerformance(){
   const el=document.getElementById('dash-set-performance');
   if(!el) return;
 
-  if(!state.sets.length){el.innerHTML='<div class="empty" style="margin-bottom:14px">No set data yet — add the Sets tab to your Sheet</div>';return;}
+  if(!state.sets.length){el.innerHTML='<div class="empty" style="margin-bottom:14px">No set data yet - add the Sets tab to your Sheet</div>';return;}
 
   const sets=state.sets;
 
@@ -2311,7 +2343,7 @@ function playPurchaseGame(p){let c=p.category||'other';if(['grading','supplies',
 function playSpark(vals,color,w=90,h=22){const mx=Math.max(1,...vals),n=vals.length;if(n<2)return'';
   const pts=vals.map((v,i)=>`${(i/(n-1)*w).toFixed(1)},${(h-2-(v/mx)*(h-4)).toFixed(1)}`).join(' ');
   return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${w}" cy="${(h-2-(vals[n-1]/mx)*(h-4)).toFixed(1)}" r="2.4" fill="${color}"/></svg>`;}
-function playBadge(now,prev){if(!prev&&!now)return'<span class="play-badge flat">—</span>';if(!prev)return'<span class="play-badge up">New</span>';
+function playBadge(now,prev){if(!prev&&!now)return'<span class="play-badge flat">-</span>';if(!prev)return'<span class="play-badge up">New</span>';
   const pct=(now-prev)/prev*100;return Math.abs(pct)<10?'<span class="play-badge flat">Steady</span>':pct>0?`<span class="play-badge up">▲ ${Math.round(pct)}%</span>`:`<span class="play-badge down">▼ ${Math.round(-pct)}%</span>`;}
 function playChart(id,cfg){const cv=document.getElementById(id);if(!cv||typeof Chart==='undefined')return;try{playCharts.push(new Chart(cv,cfg));}catch(e){}}
 // ── Reality check: the honest picture behind the net position, from the tracker's own data ──
@@ -2349,7 +2381,7 @@ function renderStateOfPlay(){
   playCharts.forEach(c=>{try{c.destroy();}catch(e){}});playCharts=[];
   const now=new Date(),DAY=86400000,t0=new Date(now);t0.setHours(0,0,0,0);const tEnd=new Date(t0.getTime()+DAY),tEOD=new Date(tEnd.getTime()-1000);
   const stamp=document.getElementById('play-stamp');if(stamp)stamp.innerHTML=`Updated ${now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} <a href="#" onclick="event.preventDefault();renderStateOfPlay()" style="color:var(--muted);text-decoration:none;margin-left:4px" title="Refresh">↻</a>`;
-  const sign=v=>(v<0?'−':'')+fm(Math.abs(v)),col=v=>v<0?'var(--red)':'var(--green)';
+  const sign=v=>(v<0?'-':'')+fm(Math.abs(v)),col=v=>v<0?'var(--red)':'var(--green)';
   const between=(a,b)=>playSalesBetween(a,b),stat=l=>playStats(l);
   // Core figures
   const profit=state.sales.reduce((a,s)=>a+calcSaleProfit(s),0),spend=state.purchases.reduce((a,p)=>a+(parseFloat(p.amount)||0),0);
@@ -2374,10 +2406,10 @@ function renderStateOfPlay(){
   const kpis=`<div class="sop-kpis">
     ${kpi('Today',fm(today.profit),`${today.n} sale${today.n===1?'':'s'} · last ${t0.toLocaleDateString('en-GB',{weekday:'short'})} ${fm(lastSame.profit)}`)}
     ${kpi('Profit · 30 days',fm(d30.profit),`${playDelta(d30.profit,p30.profit)} vs previous 30`)}
-    ${bud?kpi('Budget left',bud.left<0?'−'+fm(-bud.left):fm(bud.left),`${bud.days} days to payday`,bud.left<0?'var(--red)':''):''}
+    ${bud?kpi('Budget left',bud.left<0?'-'+fm(-bud.left):fm(bud.left),`${bud.days} days to payday`,bud.left<0?'var(--red)':''):''}
     ${kpi('Net position',sign(net),'stock at market value',col(net))}
     ${kpi('If you sold everything',sign(realNet),`stock at ${pct}% of market`,col(realNet))}
-    ${debts.length?kpi('Debt left',fm(dt.now),`${Math.round(dpct)}% paid off`):kpi('Debt goal','—','set it up below')}
+    ${debts.length?kpi('Debt left',fm(dt.now),`${Math.round(dpct)}% paid off`):kpi('Debt goal','-','set it up below')}
   </div>`;
   // ── Where you stand
   const stand=`<table class="sop-rows">
@@ -2395,16 +2427,16 @@ function renderStateOfPlay(){
   const winSpend=done.reduce((a,r)=>a+r.spent,0),allBudgetSpend=budgetSpendBetween(new Date(2000,0,1),null);
   const heldShare=allBudgetSpend>0?paper*pct/100*Math.min(1,winSpend/allBudgetSpend):0;
   const realCost=beyondTotal-heldShare;
-  const budgetPanel=periods.length?`<table class="sop-t tight"><thead><tr><th>Pay period from</th><th>Spent</th><th>Profit</th><th title="spent − profit − ${fm(MONTHLY_BUDGET)}">Over / under</th></tr></thead><tbody>
+  const budgetPanel=periods.length?`<table class="sop-t tight"><thead><tr><th>Pay period from</th><th>Spent</th><th>Profit</th><th title="spent - profit - ${fm(MONTHLY_BUDGET)}">Over / under</th></tr></thead><tbody>
       ${periods.slice().reverse().map(r=>`<tr><td>${r.start.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}${r.done?'':'<div style="color:var(--muted);font-size:11px">so far</div>'}</td><td>${fm(r.spent)}</td><td>${fm(r.profit)}</td><td>${ou(r.beyond)}</td></tr>`).join('')}</tbody></table>
     ${done.length?`<table class="sop-rows" style="margin-top:12px;border-top:2px solid var(--border)">
       <tr><td>Cash beyond your allowance<span class="note">${done.length} finished period${done.length===1?'':'s'}, overs and unders added together</span></td><td>${ou(beyondTotal)}</td></tr>
-      ${beyondTotal>0?`<tr><td>Of which still held as stock<span class="note">estimate: ${Math.round(Math.min(1,winSpend/(allBudgetSpend||1))*100)}% of your stock (at ${pct}% of market), the share bought in these periods</span></td><td>− ${fm(Math.min(heldShare,beyondTotal))}</td></tr>
-      <tr class="total"><td>Real cost so far<span class="note">money gone that isn’t sitting in stock</span></td><td>${realCost>0?`<span style="color:var(--red)">${fm(realCost)}</span>`:'<span style="color:var(--green)">£0.00 — covered by stock</span>'}</td></tr>
+      ${beyondTotal>0?`<tr><td>Of which still held as stock<span class="note">estimate: ${Math.round(Math.min(1,winSpend/(allBudgetSpend||1))*100)}% of your stock (at ${pct}% of market), the share bought in these periods</span></td><td>- ${fm(Math.min(heldShare,beyondTotal))}</td></tr>
+      <tr class="total"><td>Real cost so far<span class="note">money gone that isn’t sitting in stock</span></td><td>${realCost>0?`<span style="color:var(--red)">${fm(realCost)}</span>`:'<span style="color:var(--green)">£0.00 - covered by stock</span>'}</td></tr>
       <tr><td>Average per period</td><td>${ou(beyondAvg)}</td></tr>
       <tr><td>Over a year at that rate</td><td>${fm(beyondAvg*12)}</td></tr>`:''}
     </table>`:''}
-    <div style="color:var(--muted);font-size:12px;margin-top:8px;line-height:1.5">Each period: spent − sales profit − ${fm(MONTHLY_BUDGET)}. Cardmarket purchases are left out, as in your budget, so “Spent” here is lower than in Where you stand.<br>Unlike <b>Budget left</b> (where overspend carries and underspend doesn’t), the total here lets under-spent periods cancel over-spent ones — it measures the overall effect on your money.</div>`
+    <div style="color:var(--muted);font-size:12px;margin-top:8px;line-height:1.5">Each period: spent - sales profit - ${fm(MONTHLY_BUDGET)}. Cardmarket purchases are left out, as in your budget, so “Spent” here is lower than in Where you stand.<br>Unlike <b>Budget left</b> (where overspend carries and underspend doesn’t), the total here lets under-spent periods cancel over-spent ones - it measures the overall effect on your money.</div>`
     :'<div style="color:var(--muted)">No pay periods yet.</div>';
   // ── Debt goal
   const debtPanel=debts.length?`<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:22px;font-weight:600">${fm(dt.now)}</span><span style="color:var(--muted)">of ${fm(dt.start)} · ${fm(paid)} paid</span></div>
@@ -2412,10 +2444,10 @@ function renderStateOfPlay(){
       <table class="sop-rows">${debts.map((d,i)=>`<tr><td>${relEsc(d.name)}<span class="note">started at ${fm(d.start)}</span></td><td><input type="number" step="0.01" min="0" value="${d.balance}" onchange="debtSet(${i},this.value)" title="Type the current balance and press Enter" style="width:96px;text-align:right;font-weight:600;padding:3px 6px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:4px"> <a href="#" onclick="event.preventDefault();debtRemove(${i})" style="color:var(--muted);text-decoration:none" title="Remove">✕</a></td></tr>`).join('')}
         <tr><td>Paying off per month<span class="note">from your balance updates</span></td><td>${dPace===null?'<span style="color:var(--muted);font-weight:400">update monthly to see</span>':sign(dPace)}</td></tr>
         ${dPace>0?`<tr><td>Clear at that pace</td><td>${clearBy(dPace)}</td></tr>`:''}
-        ${beyondAvg>0?`<tr><td>Clear if spending matched budget<span class="note">your pace + ${fm(beyondAvg)}/month</span></td><td>${clearBy((dPace>0?dPace:0)+beyondAvg)||'—'}</td></tr>`:''}
+        ${beyondAvg>0?`<tr><td>Clear if spending matched budget<span class="note">your pace + ${fm(beyondAvg)}/month</span></td><td>${clearBy((dPace>0?dPace:0)+beyondAvg)||'-'}</td></tr>`:''}
       </table>
       <div style="margin-top:8px"><a href="#" onclick="event.preventDefault();debtAdd()" style="color:var(--muted)">+ Add a debt</a></div>`
-    :`<div style="color:var(--muted);margin-bottom:10px">Track paying down your debts here. Balances are saved in your Sheet only — not in the page code, which is public on GitHub.</div><button class="btn sm primary" onclick="debtAdd()">+ Add a debt</button>`;
+    :`<div style="color:var(--muted);margin-bottom:10px">Track paying down your debts here. Balances are saved in your Sheet only - not in the page code, which is public on GitHub.</div><button class="btn sm primary" onclick="debtAdd()">+ Add a debt</button>`;
   // ── Game performance (30 days + all-time return)
   const g30={},gp30={},weeks={};const wk0=new Date(t0);wk0.setDate(t0.getDate()-((t0.getDay()+6)%7));
   const addSplit=(bucket,list)=>list.forEach(s=>{Object.entries(playSaleSplit(s)).forEach(([k,v])=>{const b=bucket[k]=bucket[k]||{cards:0,profit:0,rev:0};b.cards+=v.cards;b.profit+=v.profit;b.rev+=v.rev;});});
@@ -2429,14 +2461,14 @@ function renderStateOfPlay(){
     .filter(x=>x.a.cards||x.b.cards||x.sp||x.held).sort((x,y)=>y.a.profit-x.a.profit||y.sp-x.sp);
   gRows.forEach(x=>{x.ret=x.sp?(x.back+x.held)/x.sp:null;});
   const gameTable=`<table class="sop-t"><thead><tr><th>Game</th><th>Cards · 30d</th><th>vs prev 30d</th><th>Profit · 30d</th><th>£ per card</th><th>Spent · all time</th><th>Profit · all time</th><th>Collection now</th><th title="(profit + collection) ÷ spent">Return</th><th>Cards per week · 8 wks</th></tr></thead><tbody>
-    ${gRows.map(x=>`<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${x.c};margin-right:8px"></span><b>${x.l}</b></td><td>${x.a.cards}</td><td>${playBadge(x.a.cards,x.b.cards)}</td><td>${fm(x.a.profit)}</td><td>${x.a.cards?fm(x.a.rev/x.a.cards):'—'}</td>
-      <td>${x.sp?fm(x.sp):'—'}</td><td>${fm(x.back)}</td><td>${x.held?fm(x.held):'—'}</td><td style="font-weight:600;color:${x.ret===null?'var(--muted)':x.ret>=1?'var(--green)':'var(--red)'}">${x.ret===null?'—':Math.round(x.ret*100)+'%'}</td><td><div style="display:flex;justify-content:flex-end">${playSpark(weeks[x.k]||[],x.c,110,24)}</div></td></tr>`).join('')}</tbody></table>
+    ${gRows.map(x=>`<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${x.c};margin-right:8px"></span><b>${x.l}</b></td><td>${x.a.cards}</td><td>${playBadge(x.a.cards,x.b.cards)}</td><td>${fm(x.a.profit)}</td><td>${x.a.cards?fm(x.a.rev/x.a.cards):'-'}</td>
+      <td>${x.sp?fm(x.sp):'-'}</td><td>${fm(x.back)}</td><td>${x.held?fm(x.held):'-'}</td><td style="font-weight:600;color:${x.ret===null?'var(--muted)':x.ret>=1?'var(--green)':'var(--red)'}">${x.ret===null?'-':Math.round(x.ret*100)+'%'}</td><td><div style="display:flex;justify-content:flex-end">${playSpark(weeks[x.k]||[],x.c,110,24)}</div></td></tr>`).join('')}</tbody></table>
     <div style="color:var(--muted);font-size:12px;margin-top:8px">Return = (all-time profit + collection value) ÷ all-time spend from your Purchases. Inventory isn’t split by game, so games with stock listed on Cardmarket will look lower than they are. Mixed orders are split by card count.</div>`;
   // ── What to do next
   const A=[];
   const s30=between(new Date(tEnd.getTime()-30*DAY),tEnd),rev30=s30.reduce((a,s)=>a+(parseFloat(s.price)||0)+(parseFloat(s.shippingCharged)||0),0),prof30=d30.profit,costShare=rev30?(rev30-prof30)/rev30:0;
   const cmRev=state.sales.reduce((a,s)=>{const x=parseDateToObj(s.date);return x&&x>=from90&&s.platform==='Cardmarket'?a+(parseFloat(s.price)||0):a;},0)/3,monthsStock=cmRev>0?inv/cmRev:null;
-  if(beyondAvg>0)A.push({imp:beyondAvg,t:`Bring spending back to ${fm(MONTHLY_BUDGET)} + profit`,why:`You’ve gone ${fm(beyondAvg)} beyond budget per pay period on average${debts.length?` — that’s the amount that could go to the ${fm(dt.now)} debt instead`:''}.`});
+  if(beyondAvg>0)A.push({imp:beyondAvg,t:`Bring spending back to ${fm(MONTHLY_BUDGET)} + profit`,why:`You’ve gone ${fm(beyondAvg)} beyond budget per pay period on average${debts.length?` - that’s the amount that could go to the ${fm(dt.now)} debt instead`:''}.`});
   if(monthsStock!==null&&monthsStock>4)A.push({imp:inv/monthsStock*0.25,t:'Sell down stock before restocking',why:`${fm(inv)} of inventory is ${monthsStock.toFixed(1)} months of Cardmarket sales at ${fm(cmRev)}/month. Price cuts on older listings or bundles turn it back into cash.`});
   if(costShare>0.22&&s30.length>=10)A.push({imp:rev30*0.05,t:'Raise the floor on cheap cards',why:`Fees, postage and packaging take ${Math.round(costShare*100)}% of what buyers pay (average order ${fm(rev30/s30.length)}). A 5% price rise on the last 30 days ≈ ${fm(rev30*0.05)}/month.`});
   const c30={},c60={};gRows.forEach(x=>{c30[x.k]=x.a.cards;c60[x.k]=x.b.cards;});
@@ -2446,7 +2478,7 @@ function renderStateOfPlay(){
   const pause=gRows.filter(x=>x!==lean&&x.ret!==null&&x.ret<0.8&&(sp90g[x.k]||0)>0&&x.a.cards<=x.b.cards*1.1).sort((a,b)=>a.ret-b.ret)[0];
   if(pause)A.push({imp:(sp90g[pause.k]||0)/3,t:`Pause buying ${pause.l}`,why:`Returned ${Math.round(pause.ret*100)}% of ${fm(pause.sp)} so far, sales not growing, but ${fm(sp90g[pause.k])} spent on it in 90 days.`});
   A.sort((a,b)=>b.imp-a.imp);
-  const actions=A.length?`<ul class="sop-acts">${A.slice(0,4).map(a=>`<li><div class="t"><span>${a.t}</span><b>~${fm(a.imp)}/mo</b></div><div class="why">${a.why}</div></li>`).join('')}</ul>`:'<div style="color:var(--muted)">Nothing stands out — spending is within budget and stock is moving.</div>';
+  const actions=A.length?`<ul class="sop-acts">${A.slice(0,4).map(a=>`<li><div class="t"><span>${a.t}</span><b>~${fm(a.imp)}/mo</b></div><div class="why">${a.why}</div></li>`).join('')}</ul>`:'<div style="color:var(--muted)">Nothing stands out - spending is within budget and stock is moving.</div>';
   // ── Worth knowing
   const ins=[];
   const wk=[0,0,0,0,0,0,0],wn=[0,0,0,0,0,0,0];for(let i=1;i<=84;i++){const a=new Date(t0.getTime()-i*DAY);wk[a.getDay()]+=stat(between(a,new Date(a.getTime()+DAY))).profit;wn[a.getDay()]++;}
@@ -2457,13 +2489,13 @@ function renderStateOfPlay(){
   const big=between(new Date(t0.getFullYear(),t0.getMonth(),1),tEnd).sort((a,b)=>(parseFloat(b.price)||0)-(parseFloat(a.price)||0))[0];
   if(big)ins.push(`Biggest sale this month: <b>${fm(big.price)}</b>${big.username?` to ${relEsc(big.username)}`:''} on ${fd(big.date)}.`);
   const buyers={};s30.forEach(s=>{if(s.username){const u=String(s.username).trim();buyers[u]=(buyers[u]||0)+1;}});const rep=Object.entries(buyers).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]);
-  if(rep.length)ins.push(`<b>${rep.length}</b> repeat buyer${rep.length===1?'':'s'} in 30 days — most orders: ${relEsc(rep[0][0])} (${rep[0][1]}).`);
+  if(rep.length)ins.push(`<b>${rep.length}</b> repeat buyer${rep.length===1?'':'s'} in 30 days - most orders: ${relEsc(rep[0][0])} (${rep[0][1]}).`);
   const plat={};s30.forEach(s=>{plat[s.platform]=(plat[s.platform]||0)+calcSaleProfit(s);});const pt=Object.values(plat).reduce((a,b)=>a+b,0);
   if(pt>0&&Object.keys(plat).length>1)ins.push(`Profit split, 30 days: ${Object.entries(plat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${relEsc(k)} <b>${Math.round(v/pt*100)}%</b>`).join(', ')}.`);
   {const wkAgo=new Date(t0.getTime()-7*DAY);let thenV=0,cnt=0;state.collection.forEach(c=>{const p=playValueAt(c,wkAgo);if(p){thenV+=p.v;cnt++;}else thenV+=parseFloat(c.marketValue)||0;});
-    if(cnt&&Math.abs(coll-thenV)>=1)ins.push(`Collection ${coll>=thenV?'up':'down'} <b>${fm(Math.abs(coll-thenV))}</b> in 7 days — <a href="#" onclick="event.preventDefault();showPage('collection-movers')" style="color:inherit">see price movers</a>.`);}
+    if(cnt&&Math.abs(coll-thenV)>=1)ins.push(`Collection ${coll>=thenV?'up':'down'} <b>${fm(Math.abs(coll-thenV))}</b> in 7 days - <a href="#" onclick="event.preventDefault();showPage('collection-movers')" style="color:inherit">see price movers</a>.`);}
   (releasesState.events||[]).filter(e=>e.mine&&e.date>=relToday()&&e.date-relToday()<=14*DAY).sort((a,b)=>a.date-b.date).filter((e,i,arr)=>arr.findIndex(x=>x.game===e.game)===i).slice(0,3).forEach(e=>{
-    const key=RELEASE_GAMES.find(r=>r[2]===e.game)?.[0];ins.push(`<b>${e.game}</b>: ${relEsc(e.title)} ${relWhen(relDays(e.date)).toLowerCase()==='today'?'today':'in '+relWhen(relDays(e.date))}${key&&c30[key]?` — you sold ${c30[key]} ${e.game} cards in 30 days`:''}.`);});
+    const key=RELEASE_GAMES.find(r=>r[2]===e.game)?.[0];ins.push(`<b>${e.game}</b>: ${relEsc(e.title)} ${relWhen(relDays(e.date)).toLowerCase()==='today'?'today':'in '+relWhen(relDays(e.date))}${key&&c30[key]?` - you sold ${c30[key]} ${e.game} cards in 30 days`:''}.`);});
   // ── Grading candidates: explicit rules, art cards excluded
   const since30=new Date(t0.getTime()-30*DAY),checked=new Set((state.gradingChecks||[]).flatMap(c=>[c.collectionId,String(c.name||'').toLowerCase().trim()]).filter(Boolean));
   const isArt=c=>/\bart\b/i.test(c.set||'')||/\bart (card|series)\b/i.test(c.name||'')||/\bART\b/.test(c.cardSet||'');
@@ -2471,8 +2503,8 @@ function renderStateOfPlay(){
     .map(c=>{const cur=parseFloat(c.marketValue)||0,p=playValueAt(c,since30);return{c,cur,pct:p&&p.v?(cur-p.v)/p.v*100:null};})
     .filter(x=>x.cur>=25).sort((a,b)=>((b.pct??0)>=10)-((a.pct??0)>=10)||b.cur-a.cur).slice(0,8);
   const rec=(state.gradingChecks||[]).filter(c=>{try{return psaEvaluate(c).rec;}catch(e){return false;}}).length;
-  const gradePanel=`<div style="color:var(--muted);font-size:12.5px;margin-bottom:6px">Raw singles worth £25+ that you haven’t measured, highest value first (rising ones on top). MTG art cards are left out. This only uses Collectr raw prices — check the PSA 10 price before measuring.</div>
-    ${cands.length?`<table class="sop-t"><thead><tr><th>Card</th><th>Raw value</th><th>30 days</th></tr></thead><tbody>${cands.map(x=>`<tr><td style="white-space:normal"><a href="#" onclick="event.preventDefault();showPage('psa-check');psaPickCollection('${x.c.id}')" style="color:inherit">${relEsc(String(x.c.name).replace(/\s*\(x\d+\)$/,''))}</a>${x.c.cardSet?`<div style="font-size:11.5px;color:var(--muted)">${relEsc(x.c.cardSet)}</div>`:''}</td><td>${fm(x.cur)}</td><td>${x.pct===null?'<span style="color:var(--muted)">—</span>':`<span class="${x.pct>=0?'play-up':'play-down'}">${x.pct>=0?'▲':'▼'} ${Math.abs(x.pct).toFixed(0)}%</span>`}</td></tr>`).join('')}</tbody></table>`:'<div style="color:var(--muted)">No raw singles over £25 left to check.</div>'}
+  const gradePanel=`<div style="color:var(--muted);font-size:12.5px;margin-bottom:6px">Raw singles worth £25+ that you haven’t measured, highest value first (rising ones on top). MTG art cards are left out. This only uses Collectr raw prices - check the PSA 10 price before measuring.</div>
+    ${cands.length?`<table class="sop-t"><thead><tr><th>Card</th><th>Raw value</th><th>30 days</th></tr></thead><tbody>${cands.map(x=>`<tr><td style="white-space:normal"><a href="#" onclick="event.preventDefault();showPage('psa-check');psaPickCollection('${x.c.id}')" style="color:inherit">${relEsc(String(x.c.name).replace(/\s*\(x\d+\)$/,''))}</a>${x.c.cardSet?`<div style="font-size:11.5px;color:var(--muted)">${relEsc(x.c.cardSet)}</div>`:''}</td><td>${fm(x.cur)}</td><td>${x.pct===null?'<span style="color:var(--muted)">-</span>':`<span class="${x.pct>=0?'play-up':'play-down'}">${x.pct>=0?'▲':'▼'} ${Math.abs(x.pct).toFixed(0)}%</span>`}</td></tr>`).join('')}</tbody></table>`:'<div style="color:var(--muted)">No raw singles over £25 left to check.</div>'}
     ${rec?`<div style="margin-top:8px"><a href="#" onclick="event.preventDefault();psaListFilter='rec';showPage('psa-check')" style="color:inherit">★ ${rec} measured card${rec===1?'':'s'} recommended to send →</a></div>`:''}`;
   const panel=(title,sub,body,scroll=false)=>`<section class="sop-panel"><header><h3>${title}</h3>${sub?`<span>${sub}</span>`:''}</header><div class="sop-body${scroll?' scroll':''}">${body}</div></section>`;
   el.innerHTML=`${kpis}
@@ -2508,7 +2540,7 @@ function renderDashSummary(){
   const avgDay=periodProfit/elapsed;
   if(today.length){
     const tp=sum(today,calcSaleProfit);const best=today.reduce((m,s)=>money(s)>money(m)?s:m,today[0]);
-    const vs=elapsed>1&&avgDay>0?(tp>=avgDay?` — ${b('above')} your ${fm(avgDay)} daily average this period`:` — below your ${fm(avgDay)} daily average`):'';
+    const vs=elapsed>1&&avgDay>0?(tp>=avgDay?` - ${b('above')} your ${fm(avgDay)} daily average this period`:` - below your ${fm(avgDay)} daily average`):'';
     lines.push(['Today',`${today.length} sale${today.length===1?'':'s'}, ${b(fm(tp))} profit${vs}. Biggest order ${fm(money(best))}${best.username?' from '+best.username:''}.`]);
   } else lines.push(['Today','No sales logged yet.']);
   // Week (Mon start) vs same point last week
@@ -2517,7 +2549,7 @@ function renderDashSummary(){
   const wp=sum(ws,calcSaleProfit),lp=sum(ls,calcSaleProfit),wd=wp-lp;
   const gq={};ws.forEach(s=>{const m=saleGameMix(s);Object.entries(m).forEach(([g,q])=>gq[g]=(gq[g]||0)+q);});
   const top=Object.entries(gq).filter(([,q])=>q>0).sort((a,b)=>b[1]-a[1])[0];
-  lines.push(['This week',`${ws.length} sales, ${b(fm(wp))} profit — ${wd>=0?b(fm(wd)+' ahead of'):fm(-wd)+' behind'} the same point last week.${top?` Mostly ${SVR_LBL[top[0]]||top[0]} (${top[1]} cards).`:''}`]);
+  lines.push(['This week',`${ws.length} sales, ${b(fm(wp))} profit - ${wd>=0?b(fm(wd)+' ahead of'):fm(-wd)+' behind'} the same point last week.${top?` Mostly ${SVR_LBL[top[0]]||top[0]} (${top[1]} cards).`:''}`]);
   // Pay period + budget
   const spend=budgetSpendBetween(cur.start,null),carry=getBudgetCarry();
   const remaining=MONTHLY_BUDGET+periodProfit-carry-spend;
@@ -2534,12 +2566,20 @@ function renderDashSummary(){
   // Upcoming releases now live in the Next releases tiles below, one per game
   // Housekeeping nudge
   const untagged=periodSales.filter(s=>!Object.values(saleGameMix(s)).some(q=>q>0)).length;
-  if(untagged) lines.push(['To tidy',`${untagged} sale${untagged===1?'':'s'} this period ${untagged===1?'has':'have'} no game set — see Spent vs back → Not tagged.`]);
-  el.innerHTML=`<div class="card" style="padding:14px 18px">
-    <div style="font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div>
-    <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.45;color:var(--muted)">
-      ${lines.map(([k,v])=>`<div style="display:flex;flex-wrap:wrap;column-gap:16px"><div style="flex:0 0 118px;font-weight:600;color:var(--text)">${k}</div><div style="flex:1 1 240px;min-width:0">${v}</div></div>`).join('')}
-    </div></div>`;
+  if(untagged) lines.push(['To tidy',`${untagged} sale${untagged===1?'':'s'} this period ${untagged===1?'has':'have'} no game set - see Spent vs back → Not tagged.`]);
+  // Tiles: one figure each, coloured by how it's going
+  const G='var(--green)',R='var(--red)',A='#D4A017',N='var(--border)';
+  const tp=sum(today,calcSaleProfit);
+  const collSnap=(()=>{if(!snaps.length)return null;const base=[...snaps].reverse().find(x=>x.d<=cur.start)||snaps[0],last=snaps[snaps.length-1];return{v:last.v,ch:last.v-base.v,d:last.d};})();
+  const tiles=[
+    {k:'Today',when:now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}),v:fm(tp),c:today.length?(elapsed>1&&avgDay>0?(tp>=avgDay?G:A):G):N,
+      s:today.length?`${today.length} sale${today.length===1?'':'s'}${elapsed>1&&avgDay>0?` · ${tp>=avgDay?'above':'below'} your ${fm(avgDay)}/day average`:''}`:'No sales logged yet'},
+    {k:'This week',when:'vs same point last week',v:fm(wp),c:wd>=0?G:R,s:`${ws.length} sales · ${wd>=0?fm(wd)+' ahead':fm(-wd)+' behind'}${top?` · mostly ${SVR_LBL[top[0]]||top[0]}`:''}`},
+    {k:'Left to spend',when:`day ${elapsed} of ${total}`,v:remaining>=0?fm(remaining):'-'+fm(-remaining),c:remaining>=0?G:R,s:`${fm(periodProfit)} profit · ${fm(spend)} spent this pay period${elapsed>=3?` · on pace for ${fm(pace)} profit`:''}`},
+    {k:'Collection',when:collSnap?`import ${collSnap.d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`:'',v:collSnap?fm(collSnap.v):'-',c:collSnap?(collSnap.ch>=0?G:R):N,
+      s:collSnap?`${collSnap.ch>=0?'up '+fm(collSnap.ch):'down '+fm(-collSnap.ch)} since payday${graded.length?` · ${graded.length} graded added`:''}`:'No Collectr import yet'}];
+  el.innerHTML=`<div class="dsum">${tiles.map(t=>`<div class="dsum-t" style="--c:${t.c}"><div class="k">${t.k}<span>${t.when}</span></div><div class="v">${t.v}</div><div class="s">${t.s}</div></div>`).join('')}</div>
+    ${untagged?`<div style="margin-top:8px;font-size:12.5px;padding:8px 12px;border-radius:var(--radius-sm);background:color-mix(in srgb,#D4A017 15%,transparent)"><b>To tidy:</b> ${untagged} sale${untagged===1?'':'s'} this period ${untagged===1?'has':'have'} no game set - see Spent vs back, Not tagged.</div>`:''}`;
 }
 
 function renderTaxYear(){
@@ -2570,12 +2610,22 @@ function renderTaxYear(){
   const deadline=crossed
     ? row('Register by',fdt(regBy),`${daysTo(regBy)} days · then file &amp; pay by ${fdt(fileBy)}`)
     : row('Register by','Not needed yet','only if you pass £1,000 this tax year');
-  el.innerHTML=`<div class="metrics4" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:0">
-    ${row('Money in '+label,fm(turnover),`since ${fdt(start)}`)}
-    ${row('Rough profit '+label,fm(estProfit),`${fm(turnover)} in − ${fm(bought)} bought − ${fm(sellingCosts)} selling costs`,estProfit>=0?'var(--green)':'var(--red)')}
-    ${crossed?row('Self Assessment',`Register by ${fdt(regBy)}`,`${daysTo(regBy)} days · file &amp; pay by ${fdt(fileBy)}`):''}
-  </div>
-  <div style="font-size:11px;color:var(--muted);margin-top:6px">Rough guide, not tax advice: counts every purchase as a business cost, so stock you still hold makes real profit higher.</div>`;
+  const box=(k,v,sub,col,big)=>`<div class="ty-box${big?' big':''}"><div class="ty-k">${k}</div><div class="ty-v" ${col?`style="color:${col}"`:''}>${v}</div><div class="ty-s">${sub}</div></div>`;
+  const op=t=>`<div class="ty-op">${t}</div>`;
+  el.innerHTML=`<div class="card" style="padding:14px 16px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:10px"><div style="font-weight:600">Tax year ${label}</div><div style="font-size:12px;color:var(--muted)">${fdt(start)} to today · ends 5 Apr ${end.getFullYear()}</div></div>
+    <div class="ty-eq">
+      ${box('Sales income',fm(turnover),'what buyers paid you, incl. postage')}
+      ${op('-')}${box('Stock bought',fm(bought),'every purchase this tax year')}
+      ${op('-')}${box('Selling costs',fm(sellingCosts),'fees, postage, packaging')}
+      ${op('=')}${box('Rough profit',fm(estProfit),estProfit>=0?'in profit so far':'spent more than you made back',estProfit>=0?'var(--green)':'var(--red)',true)}
+    </div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12.5px">
+      <div style="flex:1 1 260px"><b>£1,000 trading allowance:</b> ${crossed?`<span style="color:var(--red);font-weight:600">passed on ${fdt(crossed)}</span>`:`<span style="color:var(--green);font-weight:600">${fm(1000-turnover)} of sales income to go</span>`}
+        <div class="sop-bar" style="margin-top:6px"><i style="width:${Math.min(100,turnover/10).toFixed(1)}%;background:${crossed?'var(--red)':'var(--green)'}"></i></div></div>
+      ${crossed?`<div style="flex:1 1 260px"><b>Self Assessment:</b> register by ${fdt(regBy)} (${daysTo(regBy)} days), then file and pay by ${fdt(fileBy)}.</div>`:''}
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px">Rough guide, not tax advice: it counts every purchase as a cost, so stock you still hold makes your real profit higher.</div></div>`;
 }
 
 // ===== SPENT VS BACK, BY GAME =====
@@ -2708,7 +2758,7 @@ function renderSpendVsReturn(){
   if(!rows.length){el.innerHTML='<div class="empty">No purchases or sales yet.</div>';return;}
   const verdict=r=>{
     if(r.k==='untagged')return'<span style="color:var(--muted)">click to tag</span>';
-    if(r.spent<=0)return r.total>0?'<span style="color:var(--green)">all profit</span>':'<span style="color:var(--muted)">—</span>';
+    if(r.spent<=0)return r.total>0?'<span style="color:var(--green)">all profit</span>':'<span style="color:var(--muted)">-</span>';
     const p=Math.round(r.total/r.spent*100);
     return p>=100?`<span style="color:var(--green);font-weight:600">${p}% back ✓</span>`:`<span style="color:${p>=75?'#f59e0b':'var(--red)'};font-weight:600">${p}% back</span>`;};
   const Gp=gradedPicture();
@@ -2740,15 +2790,15 @@ function renderSpendVsReturn(){
             .sort((a,b)=>(parseDateToObj(b.p.date)||0)-(parseDateToObj(a.p.date)||0));
           if(!buys.length)return'';
           const catOpts=cur=>Object.entries(CAT_LABELS).map(([k,l])=>`<option value="${k}" ${k===cur?'selected':''}>${l}</option>`).join('');
-          return`<div style="font-weight:600;margin:2px 0 4px">Purchases counted here · ${buys.length} · ${fm(buys.reduce((a,x)=>a+(parseFloat(x.p.amount)||0),0))} <span style="font-weight:400;color:var(--muted)">— change a category to move it</span></div>
+          return`<div style="font-weight:600;margin:2px 0 4px">Purchases counted here · ${buys.length} · ${fm(buys.reduce((a,x)=>a+(parseFloat(x.p.amount)||0),0))} <span style="font-weight:400;color:var(--muted)">- change a category to move it</span></div>
           <div style="max-height:240px;overflow:auto;margin-bottom:12px"><table style="font-size:12px">
             <thead><tr><th>Date</th><th>Description</th><th>Supplier</th><th style="text-align:right">Amount</th><th>Category</th></tr></thead>
-            <tbody>${buys.slice(0,300).map(({p,i})=>`<tr><td>${fd(p.date)}</td><td>${p.description||'—'}</td><td>${p.supplier||'—'}</td><td style="text-align:right">${fm(p.amount)}</td>
+            <tbody>${buys.slice(0,300).map(({p,i})=>`<tr><td>${fd(p.date)}</td><td>${p.description||'-'}</td><td>${p.supplier||'-'}</td><td style="text-align:right">${fm(p.amount)}</td>
               <td><select onchange="recatPurchase(${i},this.value)" style="font-size:12px;padding:2px 6px">${catOpts(p.category||'other')}</select></td></tr>`).join('')}</tbody></table></div>
           ${r.sales.length?'<div style="font-weight:600;margin:2px 0 4px">Sales counted here</div>':''}`;})()}
         ${list.length?`<div style="max-height:360px;overflow:auto"><table style="font-size:12px">
           <thead><tr>${canTag?'<th></th>':''}<th>Date</th><th>Sale</th><th>Buyer</th><th>Cards</th><th>Card value</th><th>Counted here</th></tr></thead>
-          <tbody>${shown.map(x=>`<tr>${canTag?`<td><input type="checkbox" class="svr-chk" data-idx="${x.idx}" onchange="svrCount()"></td>`:''}<td>${fd(x.s.date)}</td><td>${x.s.item||'—'}${ids[String(x.s.item||'').trim()]>1?' <span style="color:var(--red)" title="This Sale ID appears more than once in your sales">⚠ logged twice?</span>':''}</td><td>${x.s.username||''}</td><td>${r.k==='untagged'?x.q:x.q+' of '+x.tot}</td><td>${fm(parseFloat(x.s.price)||0)}</td><td>${fm(x.kept*x.share)}</td></tr>`).join('')}</tbody>
+          <tbody>${shown.map(x=>`<tr>${canTag?`<td><input type="checkbox" class="svr-chk" data-idx="${x.idx}" onchange="svrCount()"></td>`:''}<td>${fd(x.s.date)}</td><td>${x.s.item||'-'}${ids[String(x.s.item||'').trim()]>1?' <span style="color:var(--red)" title="This Sale ID appears more than once in your sales">⚠ logged twice?</span>':''}</td><td>${x.s.username||''}</td><td>${r.k==='untagged'?x.q:x.q+' of '+x.tot}</td><td>${fm(parseFloat(x.s.price)||0)}</td><td>${fm(x.kept*x.share)}</td></tr>`).join('')}</tbody>
         </table></div>`:''}
       </div></td></tr>`;
   };
@@ -2788,7 +2838,7 @@ function renderSpendVsReturn(){
         <button class="btn sm" onclick="toggleGradingReview()">${gradingReviewOpen?'Close':'Review & move'}</button></div>
       ${gradingReviewOpen?`<div style="max-height:260px;overflow:auto;margin-top:8px"><table style="font-size:12px">
         <thead><tr><th><input type="checkbox" checked onchange="document.querySelectorAll('.grading-chk').forEach(c=>c.checked=this.checked)"></th><th>Date</th><th>Description</th><th>Supplier</th><th>Filed under</th><th style="text-align:right">Amount</th></tr></thead>
-        <tbody>${look.map(({p,i})=>`<tr><td><input type="checkbox" class="grading-chk" data-idx="${i}" checked></td><td>${fd(p.date)}</td><td>${p.description||'—'}</td><td>${p.supplier||'—'}</td><td>${CAT_LABELS[p.category]||p.category||'Other'}</td><td style="text-align:right">${fm(p.amount)}</td></tr>`).join('')}</tbody></table></div>
+        <tbody>${look.map(({p,i})=>`<tr><td><input type="checkbox" class="grading-chk" data-idx="${i}" checked></td><td>${fd(p.date)}</td><td>${p.description||'-'}</td><td>${p.supplier||'-'}</td><td>${CAT_LABELS[p.category]||p.category||'Other'}</td><td style="text-align:right">${fm(p.amount)}</td></tr>`).join('')}</tbody></table></div>
         <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button class="btn sm primary" onclick="moveTickedToGrading()">Move ticked to Grading service</button><span style="color:var(--muted)">Untick anything that isn’t a grading fee (e.g. a slab you bought).</span></div>`:''}
     </div>`:'';
   el.innerHTML=`<div class="card" style="padding:0">${gradingBanner}
@@ -2804,7 +2854,7 @@ function renderSpendVsReturn(){
         <td>${verdict(r)}</td></tr>${svrOpen===r.k?detail(r):''}${r.k==='pokemon'&&(jp.spent||jp.cards||jp.holding)?jpRow(bar,jp,'Japanese'):''}${r.k==='pokemon'&&(cn.spent||cn.cards||cn.holding)?jpRow(bar,cn,'Chinese'):''}`).join('')}${gradedRowHtml(bar)}</tbody>
     </table></div>
     <div style="font-size:11px;color:var(--muted);padding:8px 12px;border-top:1px solid var(--border)">
-      Click a row to see exactly what's counted. Graded cards are also included in their game's row above. <span style="color:var(--red)">■</span> spent &nbsp;<span style="color:var(--green)">■</span> back from sales + still holding · "Back" is what you kept after postage, packaging &amp; fees; orders with more than one game are split by number of cards${gradingSpend?` · ${fm(gradingSpend)} on grading service — counted in the Graded cards row, not split by game`:''}${overheads?` · ${fm(overheads)} on supplies &amp; equipment not split by game`:''}
+      Click a row to see exactly what's counted. Graded cards are also included in their game's row above. <span style="color:var(--red)">■</span> spent &nbsp;<span style="color:var(--green)">■</span> back from sales + still holding · "Back" is what you kept after postage, packaging &amp; fees; orders with more than one game are split by number of cards${gradingSpend?` · ${fm(gradingSpend)} on grading service - counted in the Graded cards row, not split by game`:''}${overheads?` · ${fm(overheads)} on supplies &amp; equipment not split by game`:''}
     </div>
   </div>`;
 }
@@ -2842,13 +2892,13 @@ function renderGameBreakdown(){
   const jpS=subStats('pokemon_jp'),cnS=subStats('pokemon_cn');
   const hasData=games.some(g=>stats[g].cards>0);
   const el=document.getElementById('dash-game-breakdown');
-  if(!hasData){el.innerHTML='<div class="empty" style="margin-bottom:14px">No game data yet — add game breakdowns when logging sales.</div>';return;}
+  if(!hasData){el.innerHTML='<div class="empty" style="margin-bottom:14px">No game data yet - add game breakdowns when logging sales.</div>';return;}
 
   const sorted=[...games].filter(g=>stats[g].cards>0).sort((a,b)=>stats[b].profit-stats[a].profit);
   const coverageNote=untagged>0?`<div style="font-size:11px;color:var(--muted);padding:8px 10px;border-top:1px solid var(--border)">${tagged} of ${tagged+untagged} sales tagged · figures are proportional estimates</div>`:'';
 
   if(gameBreakdownDetailed){
-    // Chart view — cards sold per game over time
+    // Chart view - cards sold per game over time
     const allMonths=[...new Set(games.flatMap(g=>Object.keys(stats[g].byMonth)))].sort();
     const mLabels=allMonths.map(k=>payPeriodLabel(k));
     const datasets=sorted.map(g=>({
@@ -2935,7 +2985,7 @@ function renderSnapChart(){
   const snaps=state.snapshots;
   if(!snaps||snaps.length<1){
     const el=document.getElementById('snap-legend');
-    if(el) el.innerHTML='<span style="color:var(--muted);font-size:12px">No snapshot data yet — add the Snapshots tab to your Sheet</span>';
+    if(el) el.innerHTML='<span style="color:var(--muted);font-size:12px">No snapshot data yet - add the Snapshots tab to your Sheet</span>';
     return;
   }
 
@@ -3059,14 +3109,14 @@ function renderCollectionDashboard(bestColl,unrealisedPct){
     <div class="coll-metric"><div class="coll-metric-label">Total items</div><div class="coll-metric-value">${coll.length}</div></div>
     <div class="coll-metric"><div class="coll-metric-label">Cost paid ${tip('Total amount paid for all items in your Collectr portfolios, from the Average Cost Paid field.')}</div><div class="coll-metric-value">${fm(totalCost)}</div></div>
     <div class="coll-metric"><div class="coll-metric-label">Market value ${tip('Current market value of all items, pulled from Collectr on your last import.')}</div><div class="coll-metric-value">${fm(totalMarket)}</div></div>
-    <div class="coll-metric"><div class="coll-metric-label">Unrealised gain ${tip('The difference between market value and cost paid. "Unrealised" means it\'s on paper only — you haven\'t sold these items yet.')}</div><div class="coll-metric-value ${gain>=0?'up':'down'}">${gain>=0?'+':''}${fm(gain)}</div></div>`;
+    <div class="coll-metric"><div class="coll-metric-label">Unrealised gain ${tip('The difference between market value and cost paid. "Unrealised" means it\'s on paper only - you haven\'t sold these items yet.')}</div><div class="coll-metric-value ${gain>=0?'up':'down'}">${gain>=0?'+':''}${fm(gain)}</div></div>`;
 
   const insEl=document.getElementById('dash-coll-insights');if(insEl)insEl.innerHTML='';
 
   renderSnapChart();
   renderCollByPortfolio();
 
-  // Top 5 by gain — singles, sealed, graded with price history
+  // Top 5 by gain - singles, sealed, graded with price history
   function renderTop5(elId, type, label){
     const el=document.getElementById(elId);
     if(!el) return;
@@ -3230,10 +3280,10 @@ function parseToYYYYMM(dateVal){
 function parseDateToObj(dateVal){
   if(!dateVal) return null;
   const s=String(dateVal).trim();
-  // YYYY-MM-DD (plain date, no time — treat as local)
+  // YYYY-MM-DD (plain date, no time - treat as local)
   let m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if(m) return new Date(+m[1],+m[2]-1,+m[3],12,0,0);
-  // ISO timestamp (e.g. 2026-09-06T23:00:00.000Z) — convert to local date
+  // ISO timestamp (e.g. 2026-09-06T23:00:00.000Z) - convert to local date
   m=s.match(/^(\d{4})-(\d{2})-(\d{2})T/);
   if(m){const d=new Date(s);return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate(),12,0,0);}
   // DD/MM/YYYY
@@ -3293,7 +3343,7 @@ function renderMainChart(){
   const backBtn=document.getElementById('main-chart-back');
   const labelEl=document.getElementById('main-chart-month-label');
   const lg=(c,t)=>`<span><span class="lsq" style="background:${c}"></span>${t}</span>`;
-  const legendGraded=lg(GRADED_COLOR,'Graded uplift (worth − cost), stacked on profit');
+  const legendGraded=lg(GRADED_COLOR,'Graded uplift (worth - cost), stacked on profit');
 
   if(mainChartDrillMonth){
     const{start,end}=payPeriodRange(mainChartDrillMonth);
@@ -3431,7 +3481,7 @@ function renderSalesTable(){
   if(!state.sales.length){tbody.innerHTML='<tr><td colspan="10" class="empty">No sales logged yet.</td></tr>';return;}
   tbody.innerHTML=[...state.sales].reverse().map((s,ri)=>{
     const idx=state.sales.length-1-ri,pr=calcSaleProfit(s),pc=parseFloat(s.postageCost)||0,sc=calcSaleSupplies(s),fee=getPlatformFee(s.platform,s.price,s.articleCount,s.actualCommission,s.promotedFee||0),sh=parseFloat(s.shippingCharged)||0;
-    return`<tr><td>${fd(s.date)}</td><td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${s.item||''}">${s.item||'—'}</td><td><span class="badge badge-${(s.platform||'').toLowerCase()}">${s.platform}</span></td><td>${fm(s.price)}</td><td>${fm(sh)}</td><td>${fm(pc)}</td><td>${fm(sc)}</td><td>${fm(fee)}</td><td class="${pr>=0?'profit-pos':'profit-neg'}">${fm(pr)}</td><td><button class="btn sm danger" onclick="deleteSale(${idx})"><i class="ti ti-trash"></i></button></td></tr>`;
+    return`<tr><td>${fd(s.date)}</td><td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${s.item||''}">${s.item||'-'}</td><td><span class="badge badge-${(s.platform||'').toLowerCase()}">${s.platform}</span></td><td>${fm(s.price)}</td><td>${fm(sh)}</td><td>${fm(pc)}</td><td>${fm(sc)}</td><td>${fm(fee)}</td><td class="${pr>=0?'profit-pos':'profit-neg'}">${fm(pr)}</td><td><button class="btn sm danger" onclick="deleteSale(${idx})"><i class="ti ti-trash"></i></button></td></tr>`;
   }).join('');
 }
 function deleteSale(idx){if(!confirm('Delete this sale?'))return;
@@ -3449,10 +3499,10 @@ function initSaleForm(){
 
   const PKG_GROUPS=[
     {label:'Standard packaging', names:['Toploader','Team bag','Sealable Penny Sleeve','Penny sleeve','A6 envelope','Thermal label','Promotional sticker']},
-    {label:'Envelopes & mailers — Letter', names:['C7/A7 envelope','A6 bubble mailer']},
-    {label:'Envelopes & mailers — Large letter', names:['A5 envelope','A5/C5 PIP envelope','A5 bubble mailer','C6/A6 box']},
+    {label:'Envelopes & mailers - Letter', names:['C7/A7 envelope','A6 bubble mailer']},
+    {label:'Envelopes & mailers - Large letter', names:['A5 envelope','A5/C5 PIP envelope','A5 bubble mailer','C6/A6 box']},
     {label:'Accessories', names:['A4 label','Foam insert','Card Cocoon']},
-    {label:'Boxes — Small parcel', names:['M4 envelope','10x8x4 box']},
+    {label:'Boxes - Small parcel', names:['M4 envelope','10x8x4 box']},
   ];
 
   const PKG_FREQ={
@@ -3549,7 +3599,7 @@ function updateSalePreview(){
   el.style.display='';
   const sc=state.packaging.reduce((a,p)=>{const inp=document.getElementById('pkg-'+p.name.replace(/\W+/g,'_'));return a+((parseInt(inp?.value)||0)*parseFloat(p.cost||0));},0);
   const fee=getPlatformFee(platform,price,articleCount,null,promotedFee),profit=(price+shipping)-pc-sc-fee;
-  el.innerHTML=`<div class="breakdown"><span>Sale: ${fm(price)}</span><span>+ Shipping: ${fm(shipping)}</span><span>− Postage: ${fm(pc)}</span><span>− Supplies: ${fm(sc)}</span><span>− Fee: ${fm(fee)}</span><span><strong style="color:${profit>=0?'var(--green)':'var(--red)'}">= Profit: ${fm(profit)}</strong></span></div>`;
+  el.innerHTML=`<div class="breakdown"><span>Sale: ${fm(price)}</span><span>+ Shipping: ${fm(shipping)}</span><span>- Postage: ${fm(pc)}</span><span>- Supplies: ${fm(sc)}</span><span>- Fee: ${fm(fee)}</span><span><strong style="color:${profit>=0?'var(--green)':'var(--red)'}">= Profit: ${fm(profit)}</strong></span></div>`;
 }
 function logSale(){
   const date=document.getElementById('s-date').value,platform=document.getElementById('s-platform').value,item=document.getElementById('s-item').value.trim(),price=parseFloat(document.getElementById('s-price').value)||0,shipping=parseFloat(document.getElementById('s-shipping').value)||0,promotedFee=parseFloat(document.getElementById('s-promoted')?.value)||0,postName=document.getElementById('s-postage').value,post=state.postage.find(p=>p.name===postName);
@@ -3562,14 +3612,14 @@ function logSale(){
   const articleCount=parseInt(document.getElementById('s-article-count').value)||totalGQ||0;
   if(!articleCount){alert('Click at least one game in the Game breakdown (e.g. Gundam ×1 for a sealed box) so the sale has an item count.');return;}
 
-  // Mandatory: team bag or sealable penny sleeve (Cardmarket only — eBay items may be boxed)
+  // Mandatory: team bag or sealable penny sleeve (Cardmarket only - eBay items may be boxed)
   if(platform==='Cardmarket'){
     const teamBagEl=document.getElementById('pkg-Team_bag');
     const sealableEl=document.getElementById('pkg-Sealable_Penny_Sleeve');
     const teamBagQty=parseInt(teamBagEl?.value)||0;
     const sealableQty=parseInt(sealableEl?.value)||0;
     if(teamBagQty===0&&sealableQty===0){
-      alert('Cardmarket sales need at least one Team bag or Sealable Penny Sleeve.\n\nPlatform is currently set to Cardmarket. If this is an eBay sale, switch Platform to eBay — eBay sales don\'t need either.');
+      alert('Cardmarket sales need at least one Team bag or Sealable Penny Sleeve.\n\nPlatform is currently set to Cardmarket. If this is an eBay sale, switch Platform to eBay - eBay sales don\'t need either.');
       return;
     }
   }
@@ -3730,13 +3780,18 @@ async function loadBankHolidays(){
     const events=data['england-and-wales']?.events||[];
     events.forEach(e=>ukBankHolidays.add(e.date));
   }catch(e){
-    // Fail silently — will treat all days as working days
+    // Fail silently - will treat all days as working days
   }
 }
 
+// Paydays that came early (set in Settings). Keyed YYYY-MM → YYYY-MM-DD
+const PAYDAY_DEFAULT_OVERRIDES={'2026-12':'2026-12-18'};
+function paydayOverrides(){return{...PAYDAY_DEFAULT_OVERRIDES,...(state.settings.paydayOverrides||{})};}
 function getPayday(year, month){
   // Returns the actual payday date for a given year/month
-  // Payday is 28th, or last working day before if 28th falls on weekend/bank holiday
+  // Payday is 28th, or last working day before if 28th falls on weekend/bank holiday - unless overridden
+  const ov=paydayOverrides()[`${year}-${String(month).padStart(2,'0')}`];
+  if(ov){const o=parseDateToObj(ov);if(o)return new Date(o.getFullYear(),o.getMonth(),o.getDate());}
   let d=new Date(year, month-1, PAYDAY);
   while(true){
     const day=d.getDay(); // 0=Sun, 6=Sat
@@ -3746,6 +3801,10 @@ function getPayday(year, month){
   }
 }
 
+function renderPaydayOverrides(){const el=document.getElementById('payday-overrides');if(!el)return;const o=paydayOverrides();
+  el.innerHTML=Object.entries(o).sort().map(([k,v])=>{const d=parseDateToObj(v);return`<div class="settings-row"><label>${d?d.toLocaleDateString('en-GB',{month:'long',year:'numeric'}):k}</label><span>Paid ${d?d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):v}</span>${PAYDAY_DEFAULT_OVERRIDES[k]&&!(state.settings.paydayOverrides||{})[k]?'':`<button class="btn sm" onclick="paydayRemove('${k}')">Remove</button>`}</div>`;}).join('')||'<div style="color:var(--muted);font-size:12.5px">None.</div>';}
+function paydayAdd(){const v=document.getElementById('payday-add').value;if(!v)return;const k=v.slice(0,7);state.settings.paydayOverrides={...(state.settings.paydayOverrides||{}),[k]:v};scheduleSave('Settings');renderPaydayOverrides();showToast('Payday saved - pay periods updated');try{renderDashboard();}catch(e){}}
+function paydayRemove(k){const o={...(state.settings.paydayOverrides||{})};delete o[k];state.settings.paydayOverrides=o;scheduleSave('Settings');renderPaydayOverrides();try{renderDashboard();}catch(e){}}
 function getCurrentPayPeriodStart(){
   const now=new Date();
   const y=now.getFullYear();
@@ -3753,7 +3812,7 @@ function getCurrentPayPeriodStart(){
   // Payday this month
   const thisPayday=getPayday(y,m);
   if(now>=thisPayday) return thisPayday;
-  // We're before this month's payday — use last month's
+  // We're before this month's payday - use last month's
   const prevMonth=m===1?12:m-1;
   const prevYear=m===1?y-1:y;
   return getPayday(prevYear,prevMonth);
@@ -3780,7 +3839,7 @@ function periodSpendByGameHtml(start){
 
 // ---- Pay periods (payday to the day before next payday) ----
 const _paydayCache={};
-function paydayCached(y,m){const k=y+'-'+m+'-'+ukBankHolidays.size;if(!_paydayCache[k])_paydayCache[k]=getPayday(y,m);return _paydayCache[k];}
+function paydayCached(y,m){const k=y+'-'+m+'-'+ukBankHolidays.size+'-'+JSON.stringify(state.settings.paydayOverrides||{});if(!_paydayCache[k])_paydayCache[k]=getPayday(y,m);return _paydayCache[k];}
 function payPeriodStartFor(d){
   const y=d.getFullYear(),m=d.getMonth()+1;
   const pd=paydayCached(y,m);
@@ -3792,7 +3851,7 @@ function payPeriodKey(v){const d=v instanceof Date?v:parseDateToObj(v);return d?
 function payPeriodRange(key){const[y,m]=key.split('-').map(Number);const start=paydayCached(y,m);const end=m===12?paydayCached(y+1,1):paydayCached(y,m+1);return{start,end};}
 function payPeriodLabel(key,year=true){return payPeriodRange(key).start.toLocaleDateString('en-GB',year?{day:'numeric',month:'short',year:'2-digit'}:{day:'numeric',month:'short'});}
 function payPeriodRangeLabel(key){const{start,end}=payPeriodRange(key);const last=new Date(end);last.setDate(last.getDate()-1);
-  return start.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' – '+last.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+  return start.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' - '+last.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
 function shiftPeriodKey(key,n){const[y,m]=key.split('-').map(Number);const d=new Date(y,m-1+n,1);return pk2(d);}
 
 // ---- Grade + grading service, read from notes (Collectr imports put e.g. "PSA 10" there) or the name ----
@@ -3814,7 +3873,7 @@ function gradeBadge(c){
   return `<span style="display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin-right:6px;background:${bg};color:${fg};letter-spacing:.02em;vertical-align:1px;white-space:nowrap">${t}</span>`;
 }
 function nameWithGrade(c){const t=gradeText(c);return t&&!String(c.name||'').toLowerCase().includes(t.toLowerCase())?`${c.name} (${t})`:c.name;}
-function notesWithoutGrade(c){return String(c.notes||'').replace(/^\s*(PSA|BGS|Beckett|CGC|SGC|ACE|TAG|AGS|ARS)\b[^—-]*(—|-)?\s*/i,'').trim();}
+function notesWithoutGrade(c){return String(c.notes||'').replace(/^\s*(PSA|BGS|Beckett|CGC|SGC|ACE|TAG|AGS|ARS)\b[^\u2014-]*(\u2014|-)?\s*/i,'').trim();}
 
 // ---- Graded cards: when each was added and what it was worth then ----
 const GRADED_RE=/\b(psa|bgs|beckett|cgc|sgc|ace|tag)\b/i;
@@ -3952,7 +4011,7 @@ function gqLabel(k){const el=document.querySelector(`#game-breakdown-grid [oncli
 const PSA_COLS=['ID','Date','Name','Number','Set','CollectionID','FrontL','FrontR','FrontT','FrontB','BackL','BackR','BackT','BackB','Slanted','Whitening','Corners','EdgeCut','Foil','Surface','RawValue','PSA10Value','PSA9Value','Fee','Predicted','Status','ActualGrade','Notes','Extras','Tier'];
 const PSA_KEY={ID:'id',Date:'date',Name:'name',Number:'number',Set:'set',CollectionID:'collectionId',FrontL:'fl',FrontR:'fr',FrontT:'ft',FrontB:'fb',BackL:'bl',BackR:'br',BackT:'bt',BackB:'bb',Slanted:'slanted',Whitening:'whitening',Corners:'corners',EdgeCut:'edgecut',Foil:'foil',Surface:'surface',RawValue:'raw',PSA10Value:'v10',PSA9Value:'v9',Fee:'fee',Predicted:'predicted',Status:'status',ActualGrade:'actual',Notes:'notes',Extras:'extras',Tier:'tier'};
 const PSA_NUM=['fl','fr','ft','fb','bl','br','bt','bb','raw','v10','v9','fee','actual','extras'];
-// PSA UK service tiers — chosen by the card's graded value in US dollars
+// PSA UK service tiers - chosen by the card's graded value in US dollars
 const PSA_TIERS=[{name:'Value',fee:35,max:500},{name:'Priority',fee:65,max:1500},{name:'Express',fee:175,max:2500},{name:'Super Express',fee:395,max:5000}];
 let psaFx={rate:1.30,date:'',live:false,loading:false};
 async function psaLoadFx(){
@@ -3968,11 +4027,11 @@ function psaFromRow(o){const c={};PSA_COLS.forEach(k=>{let v=o[k];c[PSA_KEY[k]]=
   PSA_NUM.forEach(k=>{c[k]=c[k]===''||c[k]==null?'':parseFloat(c[k]);if(Number.isNaN(c[k]))c[k]='';});
   c.slanted=c.slanted===true||/^(true|yes|1)$/i.test(String(c.slanted));c.date=c.date?dayKey(c.date):'';c.id=c.id||uid();return c;}
 const PSA_COND=[
-  ['whitening','Edge whitening',[['10','None, or one speck ≤ 0.1 mm (not on a corner)'],['9','Specks 0.1–0.3 mm, or a run over 2 mm'],['8','Over 0.3 mm, chips, or runs on 2+ edges']]],
-  ['corners','Corner tips',[['10','Sharp, rounding ≤ 0.1 mm, no fray'],['9','Softness 0.2–0.3 mm, or one tiny fray'],['8','Rounding ≥ 0.5 mm, bent or creased']]],
+  ['whitening','Edge whitening',[['10','None, or one speck ≤ 0.1 mm (not on a corner)'],['9','Specks 0.1-0.3 mm, or a run over 2 mm'],['8','Over 0.3 mm, chips, or runs on 2+ edges']]],
+  ['corners','Corner tips',[['10','Sharp, rounding ≤ 0.1 mm, no fray'],['9','Softness 0.2-0.3 mm, or one tiny fray'],['8','Rounding ≥ 0.5 mm, bent or creased']]],
   ['edgecut','Edge cut',[['10','Straight, clean, even thickness'],['9','Slightly rough or wavy'],['8','Layering, delamination, dents']]],
   ['foil','Foil edges',[['na','No foil on this card'],['10','Flat to the edge, no lift'],['9','Tiny lift under 0.2 mm'],['8','Peeling or flaking']]],
-  ['surface','Surface (front & back)',[['10','Clean — no scratches, dents, print lines'],['9','One faint scratch or print line'],['8','Visible scratches, dents or marks']]],
+  ['surface','Surface (front & back)',[['10','Clean - no scratches, dents, print lines'],['9','One faint scratch or print line'],['8','Visible scratches, dents or marks']]],
 ];
 const PSA_GRADE_COL={10:'#15803D',9:'#B8860B',8:'#C2410C'};
 let psaDraft=null,psaEditId=null;
@@ -3990,9 +4049,9 @@ function psaEvaluate(c){
   const ax={'Front L/R':psaAxis(c.fl,c.fr,'front'),'Front T/B':psaAxis(c.ft,c.fb,'front'),'Back L/R':psaAxis(c.bl,c.br,'back'),'Back T/B':psaAxis(c.bt,c.bb,'back')};
   const reasons=[],have=Object.values(ax).filter(Boolean);
   let centering=have.length===4?Math.min(...have.map(x=>x.grade)):null;
-  Object.entries(ax).forEach(([k,x])=>{if(x&&x.grade<10)reasons.push(`${k} centering ${x.ratio.toFixed(1)}% is over ${x.lim10}% — a 10 needs the gap under ${x.maxGap10.toFixed(2)} mm (yours ${x.gap.toFixed(2)} mm)`);
-    else if(x&&x.ratio>x.lim10-1.5)reasons.push(`${k} centering ${x.ratio.toFixed(1)}% passes but is within 1.5 points of ${x.lim10}% — a small misread could tip it`);});
-  if(c.slanted)reasons.push('Slanted cut (a side differs by over 0.1 mm end to end) — treat centering as risky');
+  Object.entries(ax).forEach(([k,x])=>{if(x&&x.grade<10)reasons.push(`${k} centering ${x.ratio.toFixed(1)}% is over ${x.lim10}% - a 10 needs the gap under ${x.maxGap10.toFixed(2)} mm (yours ${x.gap.toFixed(2)} mm)`);
+    else if(x&&x.ratio>x.lim10-1.5)reasons.push(`${k} centering ${x.ratio.toFixed(1)}% passes but is within 1.5 points of ${x.lim10}% - a small misread could tip it`);});
+  if(c.slanted)reasons.push('Slanted cut (a side differs by over 0.1 mm end to end) - treat centering as risky');
   const condVals=PSA_COND.map(([k,l])=>[l,c[k]]).filter(([,v])=>v&&v!=='na');
   const condDone=PSA_COND.every(([k])=>c[k]);
   let condition=condVals.length?Math.min(...condVals.map(([,v])=>+v)):null;
@@ -4001,7 +4060,7 @@ function psaEvaluate(c){
   let grade=null;
   if(centering!==null||condition!==null)grade=Math.min(centering??10,condition??10);
   let label=grade===null?'Enter measurements':grade>=10?'Likely PSA 10':grade===9?'Likely PSA 9':'8 or lower';
-  if(grade>=10&&c.slanted)label='PSA 10 — risky';
+  if(grade>=10&&c.slanted)label='PSA 10 - risky';
   if(!complete&&grade!==null)label+=' (so far)';
   const n=v=>parseFloat(v)||0,raw=n(c.raw),extras=n(c.extras);
   const t10=c.v10!==''&&c.v10!=null?psaTier(c.v10):null,t9=c.v9!==''&&c.v9!=null?psaTier(c.v9):null;
@@ -4017,7 +4076,7 @@ function psaEvaluate(c){
 }
 function psaPredText(c){const e=psaEvaluate(c);return e.grade===null?'':e.grade>=10?(c.slanted?'10 (risky)':'10'):e.grade===9?'9':'8 or lower';}
 function psaSet(k,v){if(!psaDraft)psaDraft=psaBlank();if(psaViewId){psaViewId=null;setTimeout(renderPsaList,0);}psaDraft[k]=PSA_NUM.includes(k)?(v===''?'':parseFloat(v)):v;renderPsaResult();}
-// The card's actual set (e.g. "Pitch Black") — the collection's .set is your Collectr portfolio ("Singles Pokemon")
+// The card's actual set (e.g. "Pitch Black") - the collection's .set is your Collectr portfolio ("Singles Pokemon")
 function psaIsPortfolio(v){v=String(v||'').trim();if(!v)return false;
   return /^(singles|sealed)\b/i.test(v)||COLL_PORTFOLIOS.includes(v)||(state.collection||[]).some(x=>x.source!=='manual'&&x.set===v);}
 function psaRealSet(c){
@@ -4038,17 +4097,17 @@ function renderPsaForm(){
   const singles=(state.collection||[]).filter(x=>x.type==='single').sort((a,b)=>String(a.name).localeCompare(String(b.name)));
   el.innerHTML=`
     <div class="psa-h">${psaEditId?'Editing saved check':'Card'}</div>
-    ${singles.length?`<div class="form-group"><label>From your collection (optional — fills in the details)</label><select onchange="psaPickCollection(this.value)"><option value="">— pick a card —</option>${singles.map(x=>`<option value="${x.id}" ${x.id===c.collectionId?'selected':''}>${relEsc(x.name)}${x.cn?` #${relEsc(x.cn)}`:''}${x.cardSet?` · ${relEsc(x.cardSet)}`:''}</option>`).join('')}</select></div>`:''}
+    ${singles.length?`<div class="form-group"><label>From your collection (optional - fills in the details)</label><select onchange="psaPickCollection(this.value)"><option value="">- pick a card -</option>${singles.map(x=>`<option value="${x.id}" ${x.id===c.collectionId?'selected':''}>${relEsc(x.name)}${x.cn?` #${relEsc(x.cn)}`:''}${x.cardSet?` · ${relEsc(x.cardSet)}`:''}</option>`).join('')}</select></div>`:''}
     <div class="form-row" style="grid-template-columns:2fr 1fr 1.4fr">${txt('name','Card name','e.g. Umbreon ex')}${txt('number','Number','e.g. 161/131')}${txt('set','Set','e.g. Prismatic Evolutions')}</div>
     <div class="psa-h">Front borders (mm)</div>
     <div class="psa-m">${inp('fl','Left')}${inp('fr','Right')}${inp('ft','Top')}${inp('fb','Bottom')}</div>
     <div class="psa-h">Back borders (mm)</div>
     <div class="psa-m">${inp('bl','Left')}${inp('br','Right')}${inp('bt','Top')}${inp('bb','Bottom')}</div>
-    <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:6px;cursor:pointer"><input type="checkbox" ${c.slanted?'checked':''} onchange="psaSet('slanted',this.checked)"> Slanted cut — a side reads over 0.1 mm different near each end</label>
+    <label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:6px;cursor:pointer"><input type="checkbox" ${c.slanted?'checked':''} onchange="psaSet('slanted',this.checked)"> Slanted cut - a side reads over 0.1 mm different near each end</label>
     <div class="psa-h">Edges, corners & surface (10× loupe, front and back)</div>
-    <div class="psa-cond">${PSA_COND.map(([k,l,opts])=>`<div class="form-group"><label>${l}</label><select onchange="psaSet('${k}',this.value)"><option value="">— not checked —</option>${opts.map(([v,t])=>`<option value="${v}" ${String(c[k])===v?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</div>
-    <div class="psa-h">Is it worth sending? (optional — enter graded values to get the tier)</div>
-    <div class="psa-m">${inp('raw','Raw value £')}${inp('v10','PSA 10 value £')}${inp('v9','PSA 9 value £')}${inp('extras','Postage & extras £','title="Your share of postage, insurance, VAT/import per card — added on top of the PSA tier fee"')}</div>
+    <div class="psa-cond">${PSA_COND.map(([k,l,opts])=>`<div class="form-group"><label>${l}</label><select onchange="psaSet('${k}',this.value)"><option value="">- not checked -</option>${opts.map(([v,t])=>`<option value="${v}" ${String(c[k])===v?'selected':''}>${t}</option>`).join('')}</select></div>`).join('')}</div>
+    <div class="psa-h">Is it worth sending? (optional - enter graded values to get the tier)</div>
+    <div class="psa-m">${inp('raw','Raw value £')}${inp('v10','PSA 10 value £')}${inp('v9','PSA 9 value £')}${inp('extras','Postage & extras £','title="Your share of postage, insurance, VAT/import per card - added on top of the PSA tier fee"')}</div>
     <div class="form-group"><label>Notes</label><input type="text" value="${relEsc(c.notes)}" placeholder="e.g. tiny print line top right" oninput="psaSet('notes',this.value)"></div>
     <div class="btn-row" style="gap:8px"><button class="btn primary" onclick="psaSave()"><i class="ti ti-device-floppy"></i> ${psaEditId?'Save changes':'Save check'}</button><button class="btn" onclick="psaNew()">${psaEditId?'Cancel':'Clear'}</button></div>`;
 }
@@ -4067,7 +4126,7 @@ function psaCardSvg(c,face){
   const col=x=>!x?'var(--muted)':x.grade>=10?'#1D9E75':x.grade===9?'#B8860B':'#D85A30';
   const ox=pad,oy=34,fw=cw-l-r,fh=ch-t-b;
   const lab=(x,y,txt,anchor='middle',color='var(--text)')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="11" fill="${color}" font-family="ui-monospace,monospace">${txt}</text>`;
-  const mm=(i)=>ok[i]?v[i].toFixed(2):'—';
+  const mm=(i)=>ok[i]?v[i].toFixed(2):'-';
   return`<svg viewBox="0 0 ${cw+pad*2} ${ch+oy+50}" width="100%" style="max-width:240px;display:block;margin:0 auto">
     <text x="${(cw+pad*2)/2}" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted)" letter-spacing=".06em">${face.toUpperCase()}</text>
     <rect x="${ox}" y="${oy}" width="${cw}" height="${ch}" rx="9" fill="${face==='front'?'#E9E4D6':'#2B3A67'}" stroke="var(--border)"/>
@@ -4078,7 +4137,7 @@ function psaCardSvg(c,face){
     <line x1="${ox+l+6}" y1="${oy+t+fh/2}" x2="${ox+l+fw-6}" y2="${oy+t+fh/2}" stroke="${col(vy)}" stroke-width="1.5" opacity=".8"/>
     ${lab(ox-4,oy+ch/2+4,mm(0),'end')}${lab(ox+cw+4,oy+ch/2+4,mm(1),'start')}
     ${lab(ox+cw/2,oy-6,mm(2))}${lab(ox+cw/2,oy+ch+14,mm(3))}
-    ${lab(ox+cw/2,oy+ch+31,`L/R ${hx?hx.ratio.toFixed(1)+'%':'—'} · T/B ${vy?vy.ratio.toFixed(1)+'%':'—'}`,'middle','var(--muted)')}
+    ${lab(ox+cw/2,oy+ch+31,`L/R ${hx?hx.ratio.toFixed(1)+'%':'-'} · T/B ${vy?vy.ratio.toFixed(1)+'%':'-'}`,'middle','var(--muted)')}
     ${lab(ox+cw/2,oy+ch+45,`limit ${face==='front'?'55':'75'}%`,'middle','var(--muted)')}
   </svg>`;
 }
@@ -4093,7 +4152,7 @@ function renderPsaResult(){
   const row=(k,x,lim)=>x?`<tr><td>${k}</td><td>${x.a.toFixed(2)}</td><td>${x.b.toFixed(2)}</td><td>${x.sum.toFixed(2)}</td><td><b>${x.ratio.toFixed(1)}%</b></td><td>${lim}</td><td>${x.gap.toFixed(2)} / ${x.maxGap10.toFixed(2)}</td><td class="${x.grade>=10?'psa-ok':x.grade===9?'psa-warn':'psa-bad'}">${x.grade>=10?'✓ 10':x.grade===9?'9':x.grade+' or lower'}</td></tr>`
     :`<tr><td>${k}</td><td colspan="7" style="color:var(--muted)">enter both sides</td></tr>`;
   const m=e.money,mline=(lbl,v)=>v===null?'':`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span>${lbl}</span><b class="${v>=0?'psa-ok':'psa-bad'}">${v>=0?'+':''}${fm(v)}</b></div>`;
-  const tierRow=t=>t?`${t.over?'<span class="psa-bad">over $5,000 — needs a higher PSA tier</span>':`<b>${t.name}</b> · £${t.fee}`}`:'—';
+  const tierRow=t=>t?`${t.over?'<span class="psa-bad">over $5,000 - needs a higher PSA tier</span>':`<b>${t.name}</b> · £${t.fee}`}`:'-';
   const usd=v=>v===''||v==null?'':` <span style="color:var(--muted)">≈ $${Math.round((parseFloat(v)||0)*psaFx.rate).toLocaleString('en-US')}</span>`;
   const tierBox=(m.t10||m.t9)?`<div style="margin-top:12px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface2);font-size:12.5px">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-weight:600">Submit at</span>
@@ -4101,14 +4160,14 @@ function renderPsaResult(){
       ${m.tier?`<div style="color:var(--muted);margin-top:3px">Declared value: the ${m.tier===m.t10?'PSA 10':'PSA 9'} price, £${(parseFloat(m.declared)||0).toFixed(2)}${usd(m.declared)}</div>`:''}
       <div style="margin-top:6px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px"><span style="color:var(--muted)">If PSA 10</span><span>${tierRow(m.t10)}${usd(C.v10)}</span><span style="color:var(--muted)">If PSA 9</span><span>${tierRow(m.t9)}${usd(C.v9)}</span></div>
       ${m.upcharge?`<div class="psa-warn" style="margin-top:6px">If it comes back a 10, PSA will upcharge you to ${m.upcharge.name} (£${m.upcharge.fee}).</div>`:''}
-      <div style="color:var(--muted);margin-top:6px;font-size:11px">Tiers: Value £35 ≤ $500 · Priority £65 ≤ $1,500 · Express £175 ≤ $2,500 · Super Express £395 ≤ $5,000. £1 = $<input type="number" step="0.01" value="${psaFx.rate.toFixed(4)}" onchange="psaSetFx(this.value)" style="width:64px;font-size:11px;padding:1px 4px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:4px"> ${psaFx.live?`(live rate, ${psaFx.date})`:psaFx.manual?'(your rate)':'(estimate — live rate unavailable)'}</div>
+      <div style="color:var(--muted);margin-top:6px;font-size:11px">Tiers: Value £35 ≤ $500 · Priority £65 ≤ $1,500 · Express £175 ≤ $2,500 · Super Express £395 ≤ $5,000. £1 = $<input type="number" step="0.01" value="${psaFx.rate.toFixed(4)}" onchange="psaSetFx(this.value)" style="width:64px;font-size:11px;padding:1px 4px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:4px"> ${psaFx.live?`(live rate, ${psaFx.date})`:psaFx.manual?'(your rate)':'(estimate - live rate unavailable)'}</div>
     </div>`:'';
-  const sendAdvice=m.if9===null?'':m.if9>=0?`<div class="psa-ok" style="margin-top:6px;font-size:12.5px">✓ Even a PSA 9 clears the fee — safe to send.</div>`:`<div class="psa-bad" style="margin-top:6px;font-size:12.5px">✗ A PSA 9 loses money — only send if you’re confident of the 10.</div>`;
+  const sendAdvice=m.if9===null?'':m.if9>=0?`<div class="psa-ok" style="margin-top:6px;font-size:12.5px">✓ Even a PSA 9 clears the fee - safe to send.</div>`:`<div class="psa-bad" style="margin-top:6px;font-size:12.5px">✗ A PSA 9 loses money - only send if you’re confident of the 10.</div>`;
   el.innerHTML=`${viewing?`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px"><span>Viewing saved: <b>${relEsc(C.name)}</b>${psaRealSet(C)?` · ${relEsc(psaRealSet(C))}`:''}${C.number?` #${relEsc(C.number)}`:''}</span><span><button class="btn sm" onclick="psaEdit('${C.id}')">Edit</button> <button class="btn sm" onclick="psaView('${C.id}')">Back to new check</button></span></div>`:''}
     <div class="psa-verdict" style="border-color:${col}">
       <div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Likely grade${e.rec?' · <span class="psa-ok">recommended to send</span>':''}</div>
       <div class="big" style="color:${col}">${e.label}</div>
-      <div style="font-size:12px;color:var(--muted);margin-top:4px">Centering: ${e.centering===null?'—':e.centering>=10?'10':e.centering===9?'9':e.centering+' or lower'} · Edges & corners: ${e.condition===null?'—':e.condition>=10?'10':e.condition===9?'9':'8 or lower'}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px">Centering: ${e.centering===null?'-':e.centering>=10?'10':e.centering===9?'9':e.centering+' or lower'} · Edges & corners: ${e.condition===null?'-':e.condition>=10?'10':e.condition===9?'9':'8 or lower'}</div>
       ${e.reasons.length?`<ul class="psa-reasons">${e.reasons.map(r=>`<li>${r}</li>`).join('')}</ul>`:e.complete?`<div class="psa-ok" style="margin-top:10px;font-size:12.5px">Passes all four: front ≤ 55/45, back ≤ 75/25, no whitening over 0.1 mm, sharp corners.</div>`:''}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">${psaCardSvg(C,'front')}${psaCardSvg(C,'back')}</div>
       <div style="font-size:10.5px;color:var(--muted);text-align:center;margin-top:2px">Borders drawn 3× wider so small offsets show. Dashed lines = perfect centre; solid lines = where your card’s centre is. Green 10 · amber 9 · red 8 or lower.</div>
@@ -4126,7 +4185,7 @@ function psaSave(){
   const ev=psaEvaluate(c);c.tier=ev.money.tier&&!ev.money.tier.over?ev.money.tier.name:'';c.fee=ev.money.tier&&!ev.money.tier.over?ev.money.tier.fee:'';
   if(psaEditId){const i=state.gradingChecks.findIndex(x=>x.id===psaEditId);if(i>=0)state.gradingChecks[i]={...c,id:psaEditId};}
   else state.gradingChecks.push({...c,id:uid(),date:c.date||today()});
-  scheduleSave('GradingChecks');showToast(`Saved: ${c.name} — ${c.predicted?'predicted '+c.predicted:'no prediction yet'}`);
+  scheduleSave('GradingChecks');showToast(`Saved: ${c.name} - ${c.predicted?'predicted '+c.predicted:'no prediction yet'}`);
   psaNew();renderPsaList();
 }
 function psaEdit(id){const c=(state.gradingChecks||[]).find(x=>x.id===id);if(!c)return;psaDraft={...c,set:psaRealSet(c)};psaEditId=id;psaViewId=null;renderPsaForm();renderPsaResult();document.getElementById('page-psa-check').scrollIntoView({behavior:'smooth'});}
@@ -4139,7 +4198,7 @@ function psaSubmitLines(){
     const parts=[c.name,psaRealSet(c),c.number].map(x=>String(x??'').trim()).filter(Boolean);if(!parts.length)return;
     const key=parts.join('|').toLowerCase();const g=groups.get(key);
     if(g)g.n++;else groups.set(key,{text:parts.join(' - '),n:1,set:psaRealSet(c).trim(),num:String(c.number??'').trim(),name:String(c.name??'').trim()});});
-  // By set (A–Z, no set last), then card number within the set (58/102 before 110/102, TG05 before TG12), then name
+  // By set (A-Z, no set last), then card number within the set (58/102 before 110/102, TG05 before TG12), then name
   const cmp=(a,b)=>a.localeCompare(b,'en',{numeric:true,sensitivity:'base'});
   return[...groups.values()].sort((a,b)=>(!a.set-!b.set)||cmp(a.set,b.set)||(!a.num-!b.num)||cmp(a.num,b.num)||cmp(a.name,b.name)).map(g=>(g.n>1?`${g.n}x `:'')+g.text);
 }
@@ -4169,7 +4228,7 @@ function renderPsaList(){
   const th=(k,l)=>`<th onclick="psaSortBy('${k}')" style="cursor:pointer;user-select:none;white-space:nowrap" title="Sort by ${l.toLowerCase()}">${l}${psaSort.key===k?(psaSort.dir>0?' ▲':' ▼'):'<span style="opacity:.3"> ↕</span>'}</th>`;
   const graded=all.filter(c=>c.actual!==''&&c.predicted);
   const hits=graded.filter(c=>{const p=parseInt(c.predicted)||8;return p>=10?c.actual>=10:p===9?c.actual===9:c.actual<=8;}).length;
-  const worst=(c,face)=>{const a=face==='f'?[psaAxis(c.fl,c.fr,'front'),psaAxis(c.ft,c.fb,'front')]:[psaAxis(c.bl,c.br,'back'),psaAxis(c.bt,c.bb,'back')];const v=a.filter(Boolean).map(x=>x.ratio);return v.length?Math.max(...v).toFixed(1)+'%':'—';};
+  const worst=(c,face)=>{const a=face==='f'?[psaAxis(c.fl,c.fr,'front'),psaAxis(c.ft,c.fb,'front')]:[psaAxis(c.bl,c.br,'back'),psaAxis(c.bt,c.bb,'back')];const v=a.filter(Boolean).map(x=>x.ratio);return v.length?Math.max(...v).toFixed(1)+'%':'-';};
   const chip=f=>`<button class="rel-chip ${psaListFilter===f?'on':''}" onclick="psaListFilter='${f}';renderPsaList()">${f==='all'?'All':f==='rec'?'★ Recommended to send':f} <span style="opacity:.6">${f==='all'?all.length:f==='rec'?all.filter(recOf).length:all.filter(c=>c.status===f).length}</span></button>`;
   const toSubmit=all.filter(c=>c.status==='To submit');
   el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px"><div class="card-title" style="margin:0">Saved checks</div>
@@ -4182,14 +4241,14 @@ function renderPsaList(){
     ${list.length?`<div style="overflow-x:auto"><table style="font-size:12.5px"><thead><tr>${th('date','Date')}${th('card','Card')}${th('front','Front worst')}${th('back','Back worst')}${th('predicted','Predicted')}${th('profit','Profit if 9 / 10')}${th('tier','Tier')}${th('status','Status')}${th('actual','Actual PSA')}<th></th></tr></thead><tbody>
       ${list.map(c=>{const e=psaEvaluate(c),g=e.grade;const pc=g===null?'':`<span class="psa-g" style="background:${PSA_GRADE_COL[Math.max(8,Math.min(10,g))]}">${c.predicted||psaPredText(c)}</span>`;
         const t=e.money.tier;
-        return`<tr onclick="if(!event.target.closest('select,button,a'))psaView('${c.id}')" style="cursor:pointer;${psaViewId===c.id?'background:var(--surface2);box-shadow:inset 3px 0 0 var(--text)':''}"><td>${fd(c.date)}</td><td><b>${relEsc(c.name)}</b>${c.number?` #${relEsc(c.number)}`:''}${psaRealSet(c)?`<div style="font-size:11px;color:var(--muted)">${relEsc(psaRealSet(c))}</div>`:`<div style="font-size:11px;color:var(--red)">set missing — Edit to add</div>`}</td>
+        return`<tr onclick="if(!event.target.closest('select,button,a'))psaView('${c.id}')" style="cursor:pointer;${psaViewId===c.id?'background:var(--surface2);box-shadow:inset 3px 0 0 var(--text)':''}"><td>${fd(c.date)}</td><td><b>${relEsc(c.name)}</b>${c.number?` #${relEsc(c.number)}`:''}${psaRealSet(c)?`<div style="font-size:11px;color:var(--muted)">${relEsc(psaRealSet(c))}</div>`:`<div style="font-size:11px;color:var(--red)">set missing - Edit to add</div>`}</td>
           <td>${worst(c,'f')}</td><td>${worst(c,'b')}</td><td>${pc}</td>
-          <td>${e.money.if9===null&&e.money.if10===null?'—':`${e.money.if9===null?'—':fm(e.money.if9)} / ${e.money.if10===null?'—':fm(e.money.if10)}`}</td>
-          <td style="white-space:nowrap">${t?(t.over?'<span class="psa-bad">Over $5k</span>':`${t.name} <span style="color:var(--muted)">£${t.fee}</span>`):'—'}</td>
+          <td>${e.money.if9===null&&e.money.if10===null?'-':`${e.money.if9===null?'-':fm(e.money.if9)} / ${e.money.if10===null?'-':fm(e.money.if10)}`}</td>
+          <td style="white-space:nowrap">${t?(t.over?'<span class="psa-bad">Over $5k</span>':`${t.name} <span style="color:var(--muted)">£${t.fee}</span>`):'-'}</td>
           <td><select onchange="psaUpdate('${c.id}','status',this.value)" style="font-size:12px;padding:2px 6px">${STATUSES.map(x=>`<option ${x===c.status?'selected':''}>${x}</option>`).join('')}</select></td>
-          <td><select onchange="psaUpdate('${c.id}','actual',this.value)" style="font-size:12px;padding:2px 6px"><option value="">—</option>${[10,9,8,7,6,5,4,3,2,1].map(n=>`<option value="${n}" ${c.actual===n?'selected':''}>${n}</option>`).join('')}</select></td>
+          <td><select onchange="psaUpdate('${c.id}','actual',this.value)" style="font-size:12px;padding:2px 6px"><option value="">-</option>${[10,9,8,7,6,5,4,3,2,1].map(n=>`<option value="${n}" ${c.actual===n?'selected':''}>${n}</option>`).join('')}</select></td>
           <td style="white-space:nowrap"><button class="btn sm" onclick="psaEdit('${c.id}')">Edit</button> <a href="#" onclick="event.preventDefault();psaDelete('${c.id}')" style="color:var(--muted);text-decoration:none;margin-left:4px" title="Delete">✕</a></td></tr>`;}).join('')}
-    </tbody></table></div>`:`<div style="color:var(--muted);font-size:13px">${all.length?(psaListFilter==='rec'?'Nothing recommended yet — add PSA 10 / PSA 9 prices and the edge checks to your saved cards to see which are worth sending.':'Nothing with this status.'):'No checks saved yet — measure a card above and press Save check.'}</div>`}`;
+    </tbody></table></div>`:`<div style="color:var(--muted);font-size:13px">${all.length?(psaListFilter==='rec'?'Nothing recommended yet - add PSA 10 / PSA 9 prices and the edge checks to your saved cards to see which are worth sending.':'Nothing with this status.'):'No checks saved yet - measure a card above and press Save check.'}</div>`}`;
 }
 const GQ_KEYS=['1','2','3','4','5','6','7','8','9','q','w','e','r','t','y','u','i','o','p'];
 function layoutGameBreakdown(){
@@ -4208,12 +4267,12 @@ function layoutGameBreakdown(){
   const quickP=top.map(k=>panels.find(x=>x.dataset.gq===k)).filter(Boolean);
   const rest=panels.filter(p=>!top.includes(p.dataset.gq));
   const mtgSets=rest.filter(p=>p.dataset.gq.startsWith('mtg')).sort(byUse),others=rest.filter(p=>!p.dataset.gq.startsWith('mtg')).sort(byUse);
-  // − button on the top 4 only
+  // - button on the top 4 only
   panels.forEach(p=>{const has=p.querySelector('.gq-minus'),want=quickP.includes(p);
-    if(want&&!has){const m=document.createElement('button');m.type='button';m.className='gq-minus';m.textContent='−';m.title='Take one off';
+    if(want&&!has){const m=document.createElement('button');m.type='button';m.className='gq-minus';m.textContent='-';m.title='Take one off';
       m.onclick=e=>{e.stopPropagation();gqDecrement('gq-'+p.dataset.gq);};p.querySelector('input').before(m);}
     if(!want&&has)has.remove();});
-  // Keyboard keys in screen order: top 4, MTG sets, other games → 1–9 then Q–P
+  // Keyboard keys in screen order: top 4, MTG sets, other games → 1-9 then Q-P
   [...quickP,...mtgSets,...others].forEach((p,i)=>{const key=GQ_KEYS[i]||'';p.dataset.key=key;
     const b=p.querySelector('.gq-key');b.textContent=key.toUpperCase();b.style.visibility=key?'visible':'hidden';
     p.title=`${use[p.dataset.gq]?`${use[p.dataset.gq]} sold in the last 90 days · `:''}click or press ${key.toUpperCase()} to add one · right-click or Shift+${key.toUpperCase()} to take one off`;});
@@ -4397,7 +4456,7 @@ function renderDashWeekChart(){
   const isCurrentWeek=dashWeekOffset===0;
   const startStr=weekStart.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   const endStr=weekEnd.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-  if(labelEl) labelEl.textContent=isCurrentWeek?'This week':`${startStr} – ${endStr}`;
+  if(labelEl) labelEl.textContent=isCurrentWeek?'This week':`${startStr} - ${endStr}`;
   if(fwdBtn) fwdBtn.disabled=isCurrentWeek;
   if(fwdMonthBtn) fwdMonthBtn.disabled=isCurrentWeek;
   const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -4525,7 +4584,7 @@ function renderLogSaleWeekChart(){
   const isCurrentWeek=logSaleWeekOffset===0;
   const startStr=weekStart.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
   const endStr=weekEnd.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-  if(labelEl) labelEl.textContent=isCurrentWeek?'This week':`${startStr} – ${endStr}`;
+  if(labelEl) labelEl.textContent=isCurrentWeek?'This week':`${startStr} - ${endStr}`;
   if(fwdBtn) fwdBtn.disabled=isCurrentWeek;
   if(fwdMonthBtn) fwdMonthBtn.disabled=isCurrentWeek;
 
@@ -4619,7 +4678,7 @@ function renderRecentPurchases(){
           <td style="color:var(--muted);white-space:nowrap;padding:5px 10px">${fd(p.date)}</td>
           <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 4px">${p.description}</td>
           <td style="color:var(--muted);padding:5px 4px">${CAT_LABELS[p.category]||p.category}</td>
-          <td style="color:var(--muted);padding:5px 4px">${p.supplier||'—'}</td>
+          <td style="color:var(--muted);padding:5px 4px">${p.supplier||'-'}</td>
           <td style="font-weight:600;white-space:nowrap;padding:5px 10px">${fm(p.amount)}</td>
           <td style="padding:5px 10px"><button class="btn sm danger" onclick="deletePurchase(${state.purchases.indexOf(p)})"><i class="ti ti-trash"></i></button></td>
         </tr>`).join('')}</tbody>
@@ -4676,7 +4735,7 @@ function renderBudgetBreakdown(){
     catTotals[c]=(catTotals[c]||0)+(parseFloat(p.amount)||0);
   });
   const topCat=Object.entries(catTotals).sort((a,b)=>b[1]-a[1])[0];
-  const topCatLabel=CAT_LABELS[topCat?.[0]]||topCat?.[0]||'—';
+  const topCatLabel=CAT_LABELS[topCat?.[0]]||topCat?.[0]||'-';
 
   // Return from top category: sales profit attributed to that game
   const catKey=topCat?.[0];
@@ -4731,7 +4790,7 @@ function renderBudgetBreakdown(){
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">
       <div>
         <div style="font-size:11px;color:var(--muted);margin-bottom:2px">Top supplier</div>
-        <div style="font-weight:600">${topSupplier?topSupplier[0]:'—'}</div>
+        <div style="font-weight:600">${topSupplier?topSupplier[0]:'-'}</div>
         <div style="font-size:11px;color:var(--muted)">${topSupplier?fm(topSupplier[1]):''}</div>
       </div>
       <div>
@@ -4754,7 +4813,7 @@ function renderPurchasesTable(cat){
   const tbody=document.getElementById('purchases-tbody');
   const list=cat==='all'?[...state.purchases].reverse():[...state.purchases].filter(p=>p.category===cat||(cat==='pokemon'&&(p.category==='pokemon_jp'||p.category==='pokemon_cn'))).reverse();
   if(!list.length){tbody.innerHTML='<tr><td colspan="6" class="empty">No purchases here yet.</td></tr>';return;}
-  tbody.innerHTML=list.map(p=>{const realIdx=state.purchases.indexOf(p);return`<tr><td>${fd(p.date)}</td><td>${p.description||'—'}</td><td><select title="Change category" onchange="setPurchaseCategory(${realIdx},this.value)" style="font-size:12px;padding:2px 4px;border-radius:var(--radius-sm)">${Object.entries(CAT_LABELS).map(([k,l])=>`<option value="${k}" ${(p.category||'other')===k?'selected':''}>${l}</option>`).join('')}</select></td><td>${p.supplier||'—'}</td><td>${fm(p.amount)}</td><td><button class="btn sm danger" onclick="deletePurchase(${realIdx})"><i class="ti ti-trash"></i></button></td></tr>`;}).join('');
+  tbody.innerHTML=list.map(p=>{const realIdx=state.purchases.indexOf(p);return`<tr><td>${fd(p.date)}</td><td>${p.description||'-'}</td><td><select title="Change category" onchange="setPurchaseCategory(${realIdx},this.value)" style="font-size:12px;padding:2px 4px;border-radius:var(--radius-sm)">${Object.entries(CAT_LABELS).map(([k,l])=>`<option value="${k}" ${(p.category||'other')===k?'selected':''}>${l}</option>`).join('')}</select></td><td>${p.supplier||'-'}</td><td>${fm(p.amount)}</td><td><button class="btn sm danger" onclick="deletePurchase(${realIdx})"><i class="ti ti-trash"></i></button></td></tr>`;}).join('');
 }
 function setPurchaseCategory(idx,cat){
   const p=state.purchases[idx];if(!p||!CAT_LABELS[cat])return;
@@ -4772,7 +4831,7 @@ function logPurchase(){
   state.purchases.push({date,category,description,amount,supplier,set});
   scheduleSave('Purchases');
   const pd=parseDateToObj(date),cur=getCurrentPayPeriodStart();
-  if(pd&&pd<cur) showToast(`Logged in the ${payPeriodRangeLabel(payPeriodKey(pd))} pay period — not this period’s spend. If that period went over budget, the overspend carries forward.`);
+  if(pd&&pd<cur) showToast(`Logged in the ${payPeriodRangeLabel(payPeriodKey(pd))} pay period - not this period’s spend. If that period went over budget, the overspend carries forward.`);
   renderMonthlyBudget();
   document.getElementById('p-desc').value='';document.getElementById('p-amount').value='';document.getElementById('p-supplier').value='';
   const ps=document.getElementById('p-set');if(ps)ps.value='';
@@ -4856,7 +4915,7 @@ function renderMoversPage(){
   const sub=c=>[c.cardSet||'',c.cn?'#'+c.cn:''].filter(Boolean).join(' · ')||({sealed:'Sealed',single:'Single',graded:'Graded'}[c.type]||'');
   const contender=x=>x.c.type==='single'&&!gradeInfo(x.c)&&!x.art&&x.cur>=25;
   const sp=x=>x.pts.length>1?playSpark(x.pts.map(p=>p.v),x.pts[x.pts.length-1].v>=x.pts[0].v?'#1D9E75':'#D85A30',96,24):'';
-  const signed=v=>(v>=0?'+':'−')+fm(Math.abs(v));
+  const signed=v=>(v>=0?'+':'-')+fm(Math.abs(v));
   // ── Summary
   const withCh=items.filter(x=>x.ch!==null);
   const totNow=withCh.reduce((a,x)=>a+x.cur,0),totFrom=withCh.reduce((a,x)=>a+x.from,0),totCh=totNow-totFrom;
@@ -4864,12 +4923,12 @@ function renderMoversPage(){
   const lastImport=(state.snapshots||[]).map(x=>parseDateToObj(x.Date)).filter(Boolean).sort((a,b)=>b-a)[0];
   const kpi=(l,v,s,c='')=>`<div class="sop-kpi"><div class="l">${l}</div><div class="v" style="${c?`color:${c}`:''}">${v}</div><div class="s">${s}</div></div>`;
   const summary=`<div class="sop-kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-    ${kpi(`Change ${pLabel}`,withCh.length?signed(totCh):'—',withCh.length?`${totFrom?(totCh>=0?'+':'')+(totCh/totFrom*100).toFixed(1)+'%':''} on ${withCh.length} items with history`:'not enough history for this period',withCh.length?(totCh>=0?'var(--green)':'var(--red)'):'')}
+    ${kpi(`Change ${pLabel}`,withCh.length?signed(totCh):'-',withCh.length?`${totFrom?(totCh>=0?'+':'')+(totCh/totFrom*100).toFixed(1)+'%':''} on ${withCh.length} items with history`:'not enough history for this period',withCh.length?(totCh>=0?'var(--green)':'var(--red)'):'')}
     ${kpi('Rising / falling',`<span style="color:var(--green)">${upN}</span> / <span style="color:var(--red)">${downN}</span>`,`${withCh.length-upN-downN} unchanged`)}
     ${kpi('Value shown',fm(items.reduce((a,x)=>a+x.cur,0)),`${items.length} items`)}
-    ${kpi('Last price update',lastImport?lastImport.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'—',lastImport&&(now-lastImport)/DAY>=7?'<b style="color:var(--text)">re-import Collectr for fresh prices</b>':'from your Collectr import')}
+    ${kpi('Last price update',lastImport?lastImport.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'-',lastImport&&(now-lastImport)/DAY>=7?'<b style="color:var(--text)">re-import Collectr for fresh prices</b>':'from your Collectr import')}
   </div>`;
-  // ── Gains / losses for the period (ranked by £ — % on cheap cards is mostly noise)
+  // ── Gains / losses for the period (ranked by £ - % on cheap cards is mostly noise)
   const listRows=(arr)=>arr.length?`<table class="sop-t"><thead><tr><th>Item</th><th>Now</th><th>Change</th><th></th></tr></thead><tbody>${arr.map(x=>`<tr>
       <td class="mv-name"><b>${nm(x.c)}</b>${x.trend&&x.trend.jump>0.7&&x.ch>0?'<span class="mv-tag jump" title="Most of the rise came in one jump">one jump</span>':''}<div>${relEsc(sub(x.c))}</div></td>
       <td>${fm(x.cur)}</td><td style="color:${x.ch>=0?'var(--green)':'var(--red)'};font-weight:600">${signed(x.ch)}<div style="font-weight:400;font-size:11.5px">${x.pct===null?'':(x.pct>=0?'+':'')+x.pct.toFixed(0)+'%'}</div></td>
@@ -4879,11 +4938,11 @@ function renderMoversPage(){
   const climbers=items.filter(x=>x.trend&&x.trend.monthly>0.005&&x.trend.r2>=0.6&&x.trend.jump<=0.7).sort((a,b)=>b.trend.score-a.trend.score).slice(0,15);
   const steadyLbl=t=>t.r2>=0.9?'Very steady':t.r2>=0.75?'Steady':'Mostly steady';
   const climbTable=climbers.length?`<table class="sop-t"><thead><tr><th>Item</th><th>Now</th><th title="Average growth per month, from a trend line through every price you’ve recorded">Growth / month</th><th title="How closely prices follow the trend line (R²)">Steadiness</th><th title="Biggest fall from a previous high">Worst dip</th><th>Tracked</th><th></th></tr></thead><tbody>${climbers.map(x=>{const t=x.trend;return`<tr>
-      <td class="mv-name"><b>${nm(x.c)}</b>${contender(x)?'<span class="mv-tag grade" title="Raw single £25+ that isn’t an art card — worth measuring in PSA check">grading contender</span>':x.art||x.c.type==='sealed'?'<span class="mv-tag hold">long-term hold</span>':''}<div>${relEsc(sub(x.c))}</div></td>
+      <td class="mv-name"><b>${nm(x.c)}</b>${contender(x)?'<span class="mv-tag grade" title="Raw single £25+ that isn’t an art card - worth measuring in PSA check">grading contender</span>':x.art||x.c.type==='sealed'?'<span class="mv-tag hold">long-term hold</span>':''}<div>${relEsc(sub(x.c))}</div></td>
       <td>${fm(x.cur)}</td><td style="color:var(--green);font-weight:600">+${(t.monthly*100).toFixed(1)}%</td><td>${steadyLbl(t)} <span style="color:var(--muted);font-size:11.5px">${t.r2.toFixed(2)}</span></td>
-      <td>${t.dd<0.005?'none':'−'+(t.dd*100).toFixed(0)+'%'}</td><td>${Math.round(t.span/30.44)||1} mo</td><td>${sp(x)}</td></tr>`;}).join('')}</tbody></table>
-      <div style="color:var(--muted);font-size:12px;margin-top:8px">Ranked by growth × steadiness, penalising dips. Items whose rise came mostly in one jump are left out — they’re in the gains list tagged “one jump”. Needs 4+ prices over at least a month, so it fills in as you import more often.</div>`
-    :`<div style="color:var(--muted)">No steady climbers yet — this needs at least 4 Collectr imports spread over a month or more for an item.</div>`;
+      <td>${t.dd<0.005?'none':'-'+(t.dd*100).toFixed(0)+'%'}</td><td>${Math.round(t.span/30.44)||1} mo</td><td>${sp(x)}</td></tr>`;}).join('')}</tbody></table>
+      <div style="color:var(--muted);font-size:12px;margin-top:8px">Ranked by growth × steadiness, penalising dips. Items whose rise came mostly in one jump are left out - they’re in the gains list tagged “one jump”. Needs 4+ prices over at least a month, so it fills in as you import more often.</div>`
+    :`<div style="color:var(--muted)">No steady climbers yet - this needs at least 4 Collectr imports spread over a month or more for an item.</div>`;
   const contenders=climbers.filter(contender);
   // ── Browse all
   const bs=st.browseSort,browseList=items.slice().sort((a,b)=>bs==='val'?b.cur-a.cur:bs==='pct'?(Math.abs(b.pct??0)-Math.abs(a.pct??0)):(Math.abs(b.ch??0)-Math.abs(a.ch??0))).slice(0,60);
@@ -4900,9 +4959,9 @@ function renderMoversPage(){
         <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${relEsc(nameWithGrade(x.c))}">${gradeBadge(x.c)}${nm(x.c)}</div>
         <div style="font-size:11px;color:var(--muted);margin-bottom:6px">${relEsc(sub(x.c))}</div>
         <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;font-weight:700">${fm(x.cur)}</span>
-          <span style="font-weight:700;color:${x.ch===null?'var(--muted)':x.ch>=0?'var(--green)':'var(--red)'}">${x.ch===null?'—':signed(x.ch)}${x.pct!==null?` <span style="font-size:11px;font-weight:500">${(x.pct>=0?'+':'')+x.pct.toFixed(1)}%</span>`:''}</span></div>
+          <span style="font-weight:700;color:${x.ch===null?'var(--muted)':x.ch>=0?'var(--green)':'var(--red)'}">${x.ch===null?'-':signed(x.ch)}${x.pct!==null?` <span style="font-size:11px;font-weight:500">${(x.pct>=0?'+':'')+x.pct.toFixed(1)}%</span>`:''}</span></div>
         ${x.pts.length>1?`<div style="margin-top:8px">${makeChartSVG(x.pts.map(p=>p.v),x.pts.map(p=>p.d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})),x.pts[x.pts.length-1].v>=x.pts[0].v)}</div>`:'<div style="color:var(--muted);font-size:11px;margin-top:8px">No price history yet</div>'}
-      </div>`).join('')}</div>`:`<div style="color:var(--muted)">Every item with its own price chart — ${items.length} match your filters.</div>`)}</div>`;
+      </div>`).join('')}</div>`:`<div style="color:var(--muted)">Every item with its own price chart - ${items.length} match your filters.</div>`)}</div>`;
 }
 
 function toggleGradedFields(){
@@ -4943,16 +5002,190 @@ function showCollTab(tab){
   renderCollectionTable(tab);
 }
 
-// Click a heading to sort; click again to reverse. Numbers start biggest-first, text A–Z.
+// Click a heading to sort; click again to reverse. Numbers start biggest-first, text A-Z.
 let collSort={col:null,dir:1};
+// ── Pull cost per card: everything spent on a set ÷ (packs × cards per pack). Parsed from purchase descriptions.
+const SC_SETS=[ // [game, set, pattern] — first match wins, more specific first
+ ['pokemon','Delta Reign',/delta\s*reign/i],['pokemon','Mega Dream',/mega\s*dream/i],['pokemon','Inferno X',/inferno\s*x/i],['pokemon','Gem Pack Vol. 7',/gem\s*pack\s*vol\.?\s*7/i],
+ ['pokemon','Pitch Black',/pitch\s*black|\bpbl\b/i],['pokemon','Destined Rivals',/destined\s*rivals|\bdri\b/i],['pokemon','Chaos Rising',/chaos\s*rising|\bcri\b|\bcr\b|charmeleon\s*(3-?pack\s*)?blister/i],
+ ['pokemon','Perfect Order',/perfect\s*order|\bpor\b/i],['pokemon','Ascended Heroes',/ascended\s*heroes|\basc\b/i],['pokemon','Prismatic Evolutions',/prismatic|\bpre\b/i],
+ ['pokemon','Surging Sparks',/surging\s*sparks|\bssp\b/i],['pokemon','Twilight Masquerade',/twilight\s*masquerade|\btwm\b/i],['pokemon','Journey Together',/journey\s*together|\bjtg\b/i],
+ ['pokemon','151',/\b151\b|\bmew\b(?!\s*ex)/i],['pokemon','Paldea Evolved',/paldea\s*evolved|\bpal\b/i],['pokemon','30th Anniversary',/30th/i],['pokemon','Mega Evolution',/\bmeg\b|mega\s*evolution(?!s)/i],
+ ['pokemon','White Flare',/white\s*flare/i],['pokemon','Black Bolt',/black\s*bolt/i],['pokemon','Phantasmal Flames',/phantasmal/i],['pokemon','Lumiose City',/lumiose/i],
+ ['mtg','The Hobbit',/hobbit/i],['mtg','Avatar',/avatar|\btla\b|airbender/i],['mtg','Strixhaven',/strixhaven|\bsos\b|mystical\s*archive/i],['mtg','Final Fantasy',/final\s*fantasy|\bffi\b|\bfin\b/i],
+ ['mtg','Marvel',/marvel|spider/i],['mtg','Reality Fracture',/reality\s*fracture/i],['mtg','Stardew Valley',/stardew/i],['mtg','Star Trek',/star\s*trek/i],
+ ['onepiece','OP-18 The Dominance of God',/op-?\s?18|dominance\s*of\s*god/i],['onepiece','EB-03 Heroines Vol. 1',/eb-?0?3\b|heroines\s*vol\.?\s*1\b/i],['onepiece','EB-05 Heroines Vol. 2',/heroines\s*vol\.?\s*2\b|eb-?0?5\b/i],
+ ['onepiece','Starter Decks',/starter\s*deck|\bst-?\s?\d{2}\b/i],
+ ['onepiece','OP-17 The World\'s Strongest Warriors',/op-?\s?17|one piece 17|strongest\s*warriors/i],['onepiece','OP-16 The Time of Battle',/op-?\s?16|time\s*of\s*battle/i],
+ ['onepiece','Adventure on Kami\'s Island',/kami'?s\s*island/i],['onepiece','Carrying On His Will',/carrying\s*on\s*his\s*will/i],['onepiece','Wings of the Captain',/wings\s*of\s*the\s*captain|op-?0?6\b/i],
+ ['onepiece','Emperors in the New World',/emperors\s*in\s*the\s*new\s*world|op-?0?9\b/i],['onepiece','Illustration Box',/illustration\s*box/i],
+ ['dbz','Impact Beyond Dimensions',/impact\s*beyond|bt-?31/i],['cyberpunk','Welcome to Night City',/night\s*city|ms01b|embracing\s*power|the\s*heist/i],
+ ['palworld','Dawn of Palpagos',/palpagos/i],['gundam','GD-01 Newtype Rising',/gd-?0?1\b|newtype\s*rising/i],['gundam','GD-05 Freedom Ascension',/gd-?0?5\b|freedom\s*ascension/i],['yugioh','Magnificent Maestros',/magnificent\s*maestros/i],['riftbound','Vendetta',/vendetta/i],['riftbound','Unleashed',/unleashed/i],['yugioh','Magnificent Monsters',/magnificent\s*monsters/i]];
+// Release dates used to place purchases that only name the shop (latest release on or before the purchase date)
+const SC_RELEASES={pokemon:[['2025-05-30','Destined Rivals'],['2026-01-30','Ascended Heroes'],['2026-03-27','Perfect Order'],['2026-05-22','Chaos Rising'],['2026-06-05','Lumiose City'],['2026-07-17','Pitch Black'],['2026-09-16','30th Anniversary'],['2026-11-06','Delta Reign']],
+  onepiece:[['2026-06-12','OP-16 The Time of Battle'],['2026-08-28','OP-17 The World\'s Strongest Warriors'],['2026-11-20','OP-18 The Dominance of God']]};
+// Purchases you've told me about that can't be read from the description
+const SC_KNOWN=[
+  {re:/magic\s*madhouse|cm\s*deposits?/i,sets:[['mtg','Avatar']],singles:true,how:'Avatar singles bought'},
+  {re:/one\s*piece\s*japanese\s*boosters/i,sets:[['onepiece','Carrying On His Will'],['onepiece','OP-16 The Time of Battle'],['onepiece','OP-17 The World\'s Strongest Warriors']],how:'Japanese boosters, split 3 ways'},
+  {re:/selection\s*of\s*japanese\s*boosters/i,sets:[['pokemon','Mega Dream'],['pokemon','Delta Reign'],['pokemon','Phantasmal Flames']],how:'Japanese boosters, split 3 ways'}];
+// Products with no set: kept under their own name. Sealed ones are left out of card costs.
+const SC_PRODUCTS=[[/upc|ultra[\s-]*premium/i,'Mega Charizard UPC',true],[/first\s*partner/i,'First Partner Illustration Collection'],[/greninja.*premium/i,'Mega Greninja Premium Collection'],
+  [/one\s*piece\s*mini\s*tins?/i,'One Piece Mini Tins'],[/asda\s*blisters?/i,'Asda blisters'],[/moonlit\s*tin/i,'Mega Moonlit Tin'],[/charizard\s*y.*tin/i,'Charizard Y ex Tin'],
+  [/mega\s*gengar.*blister/i,'Mega Gengar 2-Pack Blister'],[/panini/i,'Panini The Great Age of Pirates'],[/ancient\s*tin/i,'Yu-Gi-Oh! Ancient Tin']];
+const SC_CARDS={pokemon:10,onepiece:12,mtg:14,dbz:12,cyberpunk:12,palworld:10,riftbound:14,yugioh:9,gundam:12,other:10}; // cards per booster pack
+const SC_BOX={pokemon:36,onepiece:24,dbz:24,mtg:30,cyberpunk:24,palworld:24,riftbound:24,yugioh:24,gundam:24,other:24};
+const SC_PACKPRICE={pokemon:4.29,onepiece:5,dbz:5,mtg:6,cyberpunk:5,palworld:5,riftbound:5,yugioh:4,gundam:5,other:5};
+function scCardsPerPack(g,collector){const o=(state.settings.packCards||{});if(collector&&g==='mtg')return o.mtg_collector||15;return o[g]||SC_CARDS[g]||10;}
+function scGame(p){let c=p.category||'other';if(c==='pokemon_jp'||c==='pokemon_cn')c='pokemon';if(c==='marvel')c='mtg';return c;}
+function scFindSet(text,game){for(const[g,name,re]of SC_SETS){if((!game||g===game)&&re.test(text))return name;}return null;}
+// One part of a description (split on "+") → {set, packs, cards, how, estimated}
+function scParsePart(raw,game,amountHint){
+  let t=' '+raw.replace(/\s+/g,' ').trim()+' ';
+  let qty=1;const q=t.match(/\*\s*(\d+)|\(x(\d+)\)|\bx\s?(\d+)\b|^\s*(\d+)\s*\*|set\s*of\s*(\d+)/i);if(q)qty=parseInt(q[1]||q[2]||q[3]||q[4]||q[5]);
+  const lead=t.match(/^\s*(\d{1,2})\s+(?!pack|booster|cards?)[a-z]/i);if(!q&&lead&&!/^\s*151\b/.test(t))qty=parseInt(lead[1]);
+  const set=scFindSet(t,game);
+  const collector=/collector/i.test(t);
+  let packs=null,cards=null,how='';
+  const n=(re)=>{const m=t.match(re);return m?parseInt(m[1]):null;};
+  const productWords=/booster|pack|box|etb|bundle|tin|blister|collection|deck|lair|display/i;
+  if(/art\s*series/i.test(t)){cards=qty;packs=0;how='art card';}
+  else if(!productWords.test(t)&&/\b[A-Z]{2,4}\s?\d{3}\b|\b[A-Z]{2}\d{2}-\d{3}\b|\b\d{1,3}\/\d{2,3}\b/.test(raw)){cards=qty;packs=0;how=`single card${qty>1?' ×'+qty:''}`;}
+  else if(/secret\s*lair/i.test(t)){cards=5*qty;packs=0;how='Secret Lair (5 cards)';}
+  else if(/starter\s*deck|\bst-?\s?\d{2}\b/i.test(t)&&!/booster/i.test(t)){const lst=t.match(/\bst-?\s?\d{2}((\s*,\s*\d{2})+)/i);const decks=lst?1+(lst[1].match(/\d{2}/g)||[]).length:(t.match(/\bst-?\s?\d{2}\b/gi)||[]).length;const k=Math.max(qty,decks>1?decks:qty);cards=50*k;packs=0;how=`starter deck${k>1?' ×'+k:''} (50 cards)`;}
+  else if(/booster\s*box|\bbox\b.*\bbooster|display/i.test(t)&&!/scene\s*box|illustration\s*box|collector\s*box|premium/i.test(t)){
+    const big=re=>{const v=n(re);return v&&v>=6&&v<=48?v:null;};
+    const per=big(/booster\s*box\s*\((\d+)\)/i)||big(/(\d+)\s*(?:booster\s*)?box/i)||big(/\((\d+)\)/)||(game==='mtg'&&collector?12:SC_BOX[game]||24);packs=per*qty;how=`booster box${qty>1?' ×'+qty:''} (${per} packs)`;}
+  else if(/\betbs?\b|elite\s*trainer/i.test(t)){const k=!q&&/\betbs\b/i.test(t)&&amountHint?Math.max(1,Math.round(amountHint/50)):qty;packs=9*k;how=`ETB${k>1?' ×'+k:''} (9 packs)`;}
+  else if(/bundle/i.test(t)){packs=6*qty;how=`booster bundle${qty>1?' ×'+qty:''} (6 packs)`;}
+  else if(/illustration\s*box|gift\s*collection/i.test(t)){packs=null;how=/gift/i.test(t)?`gift collection${qty>1?' ×'+qty:''}`:`illustration box${qty>1?' ×'+qty:''}`;}
+  else if(/ultra[\s-]*premium|\bupc\b/i.test(t)){packs=16*qty;how='ultra-premium collection (16 packs)';}
+  else if(/double\s*pack|\bdp-?\s?\d{1,2}\b/i.test(t)){packs=2*qty;how=`double pack${qty>1?' ×'+qty:''}`;}
+  else if(/(\d+)\s*-?\s*packs?\b/i.test(t)&&!/booster\s*packs?\s*\*/i.test(t)){const per=n(/(\d+)\s*-?\s*packs?\b/i);packs=per*qty;how=`${per}-pack${qty>1?' ×'+qty:''}`;}
+  else if(/triple\s*blister/i.test(t)){packs=3*qty;how='3-pack blister';}
+  else if(/blister/i.test(t)){packs=3*qty;how=`3-pack blister${qty>1?' ×'+qty:''}`;}
+  else if(/premium\s*collect/i.test(t)){packs=6*qty;how='premium collection (6 packs)';}
+  else if(/mini\s*tin/i.test(t)){const per=game==='onepiece'?1:2;packs=per*qty;how=`mini tin${qty>1?' ×'+qty:''} (${per} pack${per>1?'s':''})`;}
+  else if(/\btin\b/i.test(t)){packs=3*qty;how=`tin${qty>1?' ×'+qty:''} (3 packs)`;}
+  else if(/collector\s*booster/i.test(t)){
+    if(amountHint&&amountHint/qty>120){const boxes=Math.max(1,Math.round(amountHint/330));packs=12*boxes;how=`collector booster box${boxes>1?' ×'+boxes:''} (12 packs, from price)`;}
+    else{packs=qty;how=`collector booster${qty>1?' ×'+qty:''}`;}}
+  else if(/booster|packs?\b|sleeved/i.test(t)){
+    const trail=t.replace(/\b151\b/,'').replace(/vol\.?\s*\d+/ig,'').match(/\b(\d{1,3})\s*$/);if(q)packs=qty;else if(trail)packs=parseInt(trail[1]);else packs=null;how=packs?`${packs} booster pack${packs===1?'':'s'}`:'booster packs';}
+  else if(set&&amountHint&&amountHint/qty>60){const per=SC_BOX[game]||24;packs=per*qty;how=`booster box${qty>1?' ×'+qty:''} (${per} packs, from price)`;}
+  else{const trail=t.replace(/\b151\b/,'').replace(/vol\.?\s*\d+/ig,'').match(/\b(\d{1,3})\s*$/);if(trail&&set){packs=parseInt(trail[1]);how=`${packs} packs`;}else if(q&&set&&!/collection|box/i.test(t)){packs=qty;how=`${qty} packs`;}}
+  return{set,packs,cards,how,collector,qty};
+}
+function scParsePurchase(p){
+  const game=scGame(p);if(['grading','supplies','equipment'].includes(game))return null;
+  const amt=parseFloat(p.amount)||0;const setField=String(p.set||'').trim();
+  const fieldSet=setField?scFindSet(setField,game):null;
+  const parts=String(p.description||'').split(/\s\+\s|,\s(?=[A-Za-z])/).map(x=>x.trim()).filter(Boolean);
+  let last=fieldSet;const out=parts.map(x=>{const r=scParsePart(x,game,parts.length===1?amt:null);if(!r.set)r.set=last;else last=r.set;if(!r.set&&fieldSet)r.set=fieldSet;return r;});
+  if(!out.length)return{game,amt,parts:[],p};
+  // split the money across parts by rough value, estimate missing pack counts from price
+  const price=SC_PACKPRICE[game]||5,cp=g=>g.collector&&game==='mtg'?30:price;
+  const known=out.filter(r=>r.packs!==null||r.cards!==null),unknown=out.filter(r=>r.packs===null&&r.cards===null);
+  const val=r=>r.cards!==null&&r.packs===0?r.cards*(game==='mtg'?10:2):(r.packs||0)*cp(r);
+  const kv=known.reduce((a,r)=>a+val(r),0);
+  unknown.forEach(r=>{const left=Math.max(0,amt-kv)/unknown.length;r.packs=Math.max(1,Math.round(left/cp(r)));r.estimated=true;r.how=(r.how||'product')+` (~${r.packs} packs, from price)`;});
+  const tot=out.reduce((a,r)=>a+val(r),0)||1;
+  out.forEach(r=>{r.amount=amt*val(r)/tot;r.cardCount=r.cards!==null&&r.packs===0?r.cards:r.packs*scCardsPerPack(game,r.collector);});
+  return{game,amt,parts:out,p};
+}
+let _scCache=null,_scKey='';
+function setCostIndex(){
+  const key=state.purchases.length+'|'+state.purchases.reduce((a,p)=>a+(parseFloat(p.amount)||0),0)+'|'+JSON.stringify(state.settings.packCards||{});
+  if(_scCache&&_scKey===key)return _scCache;
+  const sets={},unassigned=[],art={};
+  // Art cards bought without a set name take the set of the nearest-dated art card that has one
+  const artWithSet=state.purchases.map(p=>({d:parseDateToObj(p.date),set:/art\s*series/i.test(p.description||'')?scFindSet(`${p.set||''} ${p.description||''}`,scGame(p)):null})).filter(x=>x.d&&x.set);
+  const artSetNear=d=>{if(!d||!artWithSet.length)return null;return artWithSet.slice().sort((a,b)=>Math.abs(a.d-d)-Math.abs(b.d-d))[0].set;};
+  state.purchases.forEach((p,i)=>{const r=scParsePurchase(p);if(!r)return;
+    r.parts.forEach(x=>{if(!x.set&&x.how==='art card')x.set=artSetNear(parseDateToObj(p.date));});
+    if(!r.parts.length||r.parts.every(x=>!x.set)){unassigned.push({p,i,amt:r.amt,game:r.game});return;}
+    r.parts.forEach(x=>{if(!x.set){unassigned.push({p,i,amt:x.amount,game:r.game,partial:true});return;}
+      if(x.how==='art card'||/^single card/.test(x.how)){const nm=String(p.description).replace(/^.*art\s*series:\s*/i,'').replace(/\s*\((v\.\d|eng|x\d+)\)\s*/gi,' ').replace(/\*\s*\d+/,'').trim().toLowerCase();
+        (art[x.set]=art[x.set]||[]).push({name:nm,each:x.amount/Math.max(1,x.cards)});}
+      const k=r.game+'|'+x.set;const S=sets[k]=sets[k]||{game:r.game,set:x.set,spent:0,packs:0,cards:0,artSpent:0,artCards:0,rows:[]};
+      if(x.how==='art card'){S.artSpent+=x.amount;S.artCards+=x.cards;}else if(/^single card/.test(x.how)){S.singleSpent=(S.singleSpent||0)+x.amount;}else{S.spent+=x.amount;S.packs+=x.packs||0;S.cards+=x.cardCount;}
+      S.rows.push({p,i,part:x});});});
+  // ── Second pass: place what the description alone couldn't
+  const addTo=(game,set,u,amount,packs,how,opt={})=>{const k=game+'|'+set;const S=sets[k]=sets[k]||{game,set,spent:0,packs:0,cards:0,artSpent:0,artCards:0,rows:[]};
+    if(opt.singles){S.singlesBought=(S.singlesBought||0)+amount;}else{S.spent+=amount;S.packs+=packs;S.cards+=packs*scCardsPerPack(game,false);}
+    if(opt.sealed)S.sealedOnly=true;S.rows.push({p:u.p,i:u.i,part:{how,amount,packs,cardCount:packs*scCardsPerPack(game,false),estimated:true}});};
+  const placed=[];Object.values(sets).forEach(S=>S.rows.forEach(r=>{const d=parseDateToObj(r.p.date);if(d&&!opt0(r))placed.push({game:S.game,set:S.set,d,amt:r.part.amount});}));
+  function opt0(r){return false;}
+  const still=[];
+  unassigned.forEach(u=>{
+    const desc=`${u.p.description||''} ${u.p.supplier||''}`,d=parseDateToObj(u.p.date),g=u.game,price=SC_PACKPRICE[g]||5;
+    const known=SC_KNOWN.find(k=>k.re.test(desc));
+    if(known){known.sets.forEach(([kg,ks])=>{const a=u.amt/known.sets.length;addTo(kg,ks,u,a,known.singles?0:Math.max(1,Math.round(a/(SC_PACKPRICE[kg]||5))),known.how,{singles:known.singles});});return;}
+    const prod=SC_PRODUCTS.find(([re])=>re.test(u.p.description||''));
+    if(prod){addTo(g,prod[1],u,u.amt,Math.max(1,Math.round(u.amt/price)),prod[2]?'sealed - kept out of card costs':'product (packs from price)',{sealed:!!prod[2]});return;}
+    // Shop name only: share across the sets you were buying ±3 weeks either side, plus the newest release at the time
+    if(d&&(SC_RELEASES[g]||placed.some(x=>x.game===g))){
+      const w={};placed.filter(x=>x.game===g&&Math.abs(x.d-d)<=21*86400000).forEach(x=>{w[x.set]=(w[x.set]||0)+x.amt;});
+      const rel=(SC_RELEASES[g]||[]).filter(([rd])=>parseDateToObj(rd)<=d).pop();
+      if(rel)w[rel[1]]=(w[rel[1]]||0)+Math.max(u.amt,Object.values(w).reduce((a,b)=>a+b,0));
+      const tot=Object.values(w).reduce((a,b)=>a+b,0);
+      if(tot>0){Object.entries(w).forEach(([set,wt])=>{const a=u.amt*wt/tot;addTo(g,set,u,a,Math.max(0,Math.round(a/price)),`shop only - placed by date (${Math.round(wt/tot*100)}%)`);});return;}}
+    still.push(u);});
+  unassigned.length=0;still.forEach(x=>unassigned.push(x));
+  Object.values(sets).forEach(S=>{S.perCard=S.cards?S.spent/S.cards:null;S.perArt=S.artCards?S.artSpent/S.artCards:null;});
+  _scCache={sets,unassigned,art};_scKey=key;return _scCache;
+}
+// The cost of one collection item: pulled singles/slabs use their set's cost per card; art cards use what you paid for that art card
+function itemCost(c){
+  const qty=parseInt((String(c.name).match(/\(x(\d+)\)/i)||[])[1])||1;
+  if(c.type==='sealed')return c.source==='cardladder'?{v:null,basis:null}:{v:parseFloat(c.cost)||0,basis:'collectr'};
+  const idx=setCostIndex();let g=collGame(c);if(g==='pokemon_jp'||g==='pokemon_cn')g='pokemon';
+  const text=`${c.cardSet||''} ${c.set||''} ${c.name||''}`;const set=scFindSet(text,g)||scFindSet(text);
+  const S=set&&(idx.sets[g+'|'+set]||Object.values(idx.sets).find(x=>x.set===set));
+  const isArt=mvIsArt(c)||/art\s*series|\bart\b/i.test(c.cardSet||'');
+  if(set&&idx.art[set]){const nm=String(c.name).toLowerCase().replace(/\(x\d+\)|\(art series\)|art card|art series|\(v\.\d\)|gold-stamped signature|\(.*?\)|\s-\s(psa|bgs|cgc|sgc).*$/g,' ').replace(/\s+/g,' ').trim();
+    const hit=nm.length>=4&&idx.art[set].find(a=>a.name&&a.name.length>=4&&(nm.includes(a.name)||a.name.includes(nm)));
+    if(hit)return{v:hit.each*qty,basis:'paid',note:'what you paid for this card'};
+    if(isArt&&S&&S.perArt)return{v:S.perArt*qty,basis:'set',note:`average art card you bought from ${set}`};}
+  if(S&&S.perCard!==null&&!S.sealedOnly)return{v:S.perCard*qty,basis:'set',note:`${set}: ${fm(S.spent)} ÷ ${S.cards.toLocaleString()} cards`};
+  return c.source==='cardladder'?{v:null,basis:null,note:'no purchases matched this set'}:{v:parseFloat(c.cost)||0,basis:'collectr',note:'no purchases matched this set - Collectr price paid'};
+}
+function renderSetCostsPage(){
+  const el=document.getElementById('set-costs-page');if(!el)return;_scCache=null;
+  const idx=setCostIndex(),sets=Object.values(idx.sets).filter(S=>S.cards>0||S.artCards>0||S.singlesBought).sort((a,b)=>a.game.localeCompare(b.game)||b.spent-a.spent);
+  const una=idx.unassigned,unaAmt=una.reduce((a,x)=>a+x.amt,0),assigned=sets.reduce((a,S)=>a+S.spent+S.artSpent+(S.singlesBought||0),0);
+  const owned=S=>state.collection.filter(c=>c.type!=='sealed'&&itemCost(c).note&&itemCost(c).note.startsWith(S.set+':')).length;
+  const gl=g=>SVR_LBL[g]||g;
+  const games=[...new Set(sets.map(S=>S.game))];
+  el.innerHTML=`<div class="sop-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="sop-kpi"><div class="l">Matched to a set</div><div class="v">${fm(assigned)}</div><div class="s">${sets.length} sets from your purchase descriptions</div></div>
+      <div class="sop-kpi"><div class="l">Couldn't place</div><div class="v" style="color:${unaAmt?'#D4A017':'var(--green)'}">${fm(unaAmt)}</div><div class="s">${una.length} purchase${una.length===1?'':'s'} with no set in the description</div></div>
+      <div class="sop-kpi"><div class="l">Cards with a set cost</div><div class="v">${state.collection.filter(c=>c.type!=='sealed'&&['set','paid'].includes(itemCost(c).basis)).length}</div><div class="s">of ${state.collection.filter(c=>c.type!=='sealed').length} singles and slabs</div></div></div>
+    <section class="sop-panel" style="margin-bottom:14px"><header><h3>Cost per card, by set</h3><span>everything spent on a set ÷ (packs × cards per pack)</span></header><div class="sop-body" style="overflow-x:auto">
+      <table class="sop-t"><thead><tr><th>Set</th><th>Spent</th><th>Packs</th><th>Cards</th><th>Cost per card</th><th>Art cards</th><th></th></tr></thead><tbody>
+      ${sets.map((S,i)=>{const ppp=S.packs?S.spent/S.packs:0,high=S.packs&&ppp>(S.game==='mtg'?45:SC_PACKPRICE[S.game]*4);return`<tr><td class="mv-name"><b>${relEsc(S.set)}</b><div>${gl(S.game)}</div>${high?`<div style="color:#D4A017">${fm(ppp)} per pack looks high - check its purchases</div>`:''}${S.singlesBought?`<div>+ ${fm(S.singlesBought)} of singles bought (not in cost per card)</div>`:''}${S.sealedOnly?'<div>sealed - not used for card costs</div>':''}</td><td>${fm(S.spent)}</td><td>${S.packs.toLocaleString()}</td><td>${S.cards.toLocaleString()}</td><td style="font-weight:700">${S.perCard===null?'-':fm(S.perCard)}</td><td>${S.artCards?`${S.artCards} · avg ${fm(S.perArt)}`:''}</td>
+        <td><a href="#" onclick="event.preventDefault();const r=document.getElementById('scr-${i}');r.style.display=r.style.display==='none'?'':'none'" style="color:var(--muted)">${S.rows.length} purchase${S.rows.length===1?'':'s'}</a></td></tr>
+        <tr id="scr-${i}" style="display:none"><td colspan="7" style="white-space:normal;text-align:left;background:var(--surface2)"><table class="sop-t" style="font-size:12px">${S.rows.map(r=>`<tr><td style="text-align:left">${fd(r.p.date)}</td><td class="mv-name">${relEsc(r.p.description||'')}</td><td style="text-align:left;color:${r.part.estimated?'#D4A017':'var(--muted)'}">${relEsc(r.part.how||'')}</td><td>${fm(r.part.amount)}</td></tr>`).join('')}</table></td></tr>`;}).join('')}
+      </tbody></table></div></section>
+    <div class="sop-grid c2">
+      <section class="sop-panel"><header><h3>Couldn't place</h3><span>${fm(unaAmt)}</span></header><div class="sop-body scroll">
+        <div style="color:var(--muted);font-size:12.5px;margin-bottom:8px">No set name in the description (e.g. just the shop). Add the set to the purchase's Set or Description and it'll be picked up automatically.</div>
+        ${una.length?`<table class="sop-t" style="font-size:12.5px">${una.sort((a,b)=>b.amt-a.amt).map(x=>`<tr><td style="text-align:left">${fd(x.p.date)}</td><td class="mv-name">${relEsc(x.p.description||'')}${x.partial?' <span style="color:var(--muted)">(part)</span>':''}</td><td>${gl(x.game)}</td><td>${fm(x.amt)}</td></tr>`).join('')}</table>`:'<div style="color:var(--green)">Everything is matched.</div>'}</div></section>
+      <section class="sop-panel"><header><h3>Cards per pack</h3><span>used for every set of that game</span></header><div class="sop-body">
+        <table class="sop-rows">${[...games.filter(g=>g!=='mtg'),'mtg'].filter((g,i,a)=>a.indexOf(g)===i&&(g!=='mtg'||games.includes('mtg'))).map(g=>`<tr><td>${gl(g)}${g==='mtg'?' (play booster)':''}</td><td><input type="number" min="1" value="${scCardsPerPack(g,false)}" onchange="scSetCards('${g}',this.value)" style="width:64px;text-align:right;padding:3px 6px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:4px"></td></tr>`).join('')}
+        ${games.includes('mtg')?`<tr><td>MTG (collector booster)</td><td><input type="number" min="1" value="${scCardsPerPack('mtg',true)}" onchange="scSetCards('mtg_collector',this.value)" style="width:64px;text-align:right;padding:3px 6px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:4px"></td></tr>`:''}</table>
+        <div style="color:var(--muted);font-size:12px;margin-top:8px">Pack counts are read from the description: booster box (or the number you give, e.g. "Booster Box (36)"), ETB 9, bundle 6, tin 3, mini tin 2, blister 3, double pack 2, "*6" or "36" = that many packs. Amber lines in a set's purchases were estimated from the price.</div></div></section>
+    </div>`;
+}
+function scSetCards(g,v){const n=parseInt(v);if(!(n>0))return;state.settings.packCards={...(state.settings.packCards||{}),[g]:n};scheduleSave('Settings');_scCache=null;renderSetCostsPage();}
 const COLL_SORT_KEYS={
   name:c=>String(c.name||'').toLowerCase(),
   type:c=>({graded:0,single:1,sealed:2}[c.type]??3),
   status:c=>c.type!=='graded'?9:({psa:0,pending:1,collection:2}[c.status]??3),
   set:c=>`${String(c.set||'').toLowerCase()} ${String(c.cn||'').padStart(6,'0')}`,
-  cost:c=>parseFloat(c.cost)||0,
+  cost:c=>itemCost(c).v??-1,
   value:c=>parseFloat(c.marketValue)||0,
-  gain:c=>(parseFloat(c.marketValue)||0)-(parseFloat(c.cost)||0),
+  gain:c=>{const k=itemCost(c).v;return k===null?-1e9:(parseFloat(c.marketValue)||0)-k;},
   link:c=>c.priceUrl?0:1,
   grade:c=>gradeScore(c)
 };
@@ -4978,7 +5211,7 @@ function collColumns(tab){
   return cols;
 }
 // Card Ladder slabs have no reliable cost, so they're left out of cost and gain figures
-function collCostKnown(c){return c.source!=='cardladder';}
+function collCostKnown(c){return itemCost(c).v!==null;}
 function renderCollectionTable(tab){
   const tbody=document.getElementById('collection-tbody');
   const cols=collColumns(tab);
@@ -4990,13 +5223,13 @@ function renderCollectionTable(tab){
   if(!list.length){tbody.innerHTML=`<tr><td colspan="${cols.length}" class="empty">Nothing here yet.</td></tr>`;return;}
   if(collSort.col){const k=COLL_SORT_KEYS[collSort.col];list.sort((a,b)=>{const x=k(a),y=k(b);return(x<y?-1:x>y?1:String(a.name).localeCompare(String(b.name)))*collSort.dir;});}
   const cell={
-    name:c=>`<td style="min-width:200px;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${nameWithGrade(c)}">${c.source==='manual'?`<span title="Added by hand — kept when you import from Collectr" style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--surface2);color:var(--muted);margin-right:6px">BY HAND</span>`:''}${c.name}${c.source==='manual'?` <a href="#" onclick="event.preventDefault();removeManualItem('${c.id}')" title="Remove" style="color:var(--muted);text-decoration:none;margin-left:4px">✕</a>`:''}</td>`,
-    grade:c=>`<td style="white-space:nowrap">${gradeBadge(c)||'<span style="color:var(--muted)">—</span>'}</td>`,
+    name:c=>`<td style="min-width:200px;max-width:380px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${nameWithGrade(c)}">${c.source==='manual'?`<span title="Added by hand - kept when you import from Collectr" style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--surface2);color:var(--muted);margin-right:6px">BY HAND</span>`:''}${c.name}${c.source==='manual'?` <a href="#" onclick="event.preventDefault();removeManualItem('${c.id}')" title="Remove" style="color:var(--muted);text-decoration:none;margin-left:4px">✕</a>`:''}</td>`,
+    grade:c=>`<td style="white-space:nowrap">${gradeBadge(c)||'<span style="color:var(--muted)">-</span>'}</td>`,
     type:c=>`<td><span class="badge badge-${c.type}">${c.type==='sealed'?'Sealed':c.type==='single'?'Single':'Graded'}</span></td>`,
-    set:c=>`<td style="white-space:nowrap">${(c.source==='cardladder'&&c.cardSet?String(c.cardSet).replace(/^(Pokemon|Magic(: The Gathering| the Gathering)?|One Piece|Dragon Ball Super Card Game)\s+/i,''):c.set)||'—'}${c.cn?` <span style="color:var(--muted)">#${c.cn}</span>`:''}</td>`,
-    cost:c=>`<td style="text-align:right;font-variant-numeric:tabular-nums">${collCostKnown(c)?fm(c.cost):'<span style="color:var(--muted)" title="Card Ladder’s price paid isn’t used — cost unknown">—</span>'}</td>`,
+    set:c=>`<td style="white-space:nowrap">${(c.source==='cardladder'&&c.cardSet?String(c.cardSet).replace(/^(Pokemon|Magic(: The Gathering| the Gathering)?|One Piece|Dragon Ball Super Card Game)\s+/i,''):c.set)||'-'}${c.cn?` <span style="color:var(--muted)">#${c.cn}</span>`:''}</td>`,
+    cost:c=>{const k=itemCost(c);return`<td style="text-align:right;font-variant-numeric:tabular-nums" title="${relEsc(k.note||'')}">${k.v===null?'<span style="color:var(--muted)">-</span>':fm(k.v)}${k.basis==='set'?' <span style="font-size:10px;color:var(--muted)">set</span>':''}</td>`;},
     value:c=>`<td style="text-align:right"><input class="inline-input" type="number" step="0.01" value="${parseFloat(c.marketValue)||0}" onchange="updateMarketValue('${c.id}',this.value)" style="text-align:right;max-width:110px"></td>`,
-    gain:c=>{if(!collCostKnown(c))return'<td style="text-align:right;color:var(--muted)">—</td>';const g=(parseFloat(c.marketValue)||0)-(parseFloat(c.cost)||0);return`<td style="text-align:right;font-variant-numeric:tabular-nums" class="${g>=0?'profit-pos':'profit-neg'}">${g>=0?'+':''}${fm(g)}</td>`;}
+    gain:c=>{const k=itemCost(c);if(k.v===null)return'<td style="text-align:right;color:var(--muted)">-</td>';const g=(parseFloat(c.marketValue)||0)-k.v;return`<td style="text-align:right;font-variant-numeric:tabular-nums" class="${g>=0?'profit-pos':'profit-neg'}">${g>=0?'+':''}${fm(g)}</td>`;}
   };
   const t=collTotals(list);
   const foot={name:`<td>Total · ${t.count} item${t.count===1?'':'s'}</td>`,cost:`<td style="text-align:right">${fm(t.cost)}</td>`,value:`<td style="text-align:right;padding-right:14px">${fm(t.value)}</td>`,gain:`<td style="text-align:right" class="${t.gain>=0?'profit-pos':'profit-neg'}">${t.gain>=0?'+':''}${fm(t.gain)}</td>`};
@@ -5005,7 +5238,7 @@ function renderCollectionTable(tab){
 }
 function collTotals(list){
   const value=list.reduce((a,c)=>a+(parseFloat(c.marketValue)||0),0),known=list.filter(collCostKnown);
-  const cost=known.reduce((a,c)=>a+(parseFloat(c.cost)||0),0),kv=known.reduce((a,c)=>a+(parseFloat(c.marketValue)||0),0);
+  const cost=known.reduce((a,c)=>a+(itemCost(c).v||0),0),kv=known.reduce((a,c)=>a+(parseFloat(c.marketValue)||0),0);
   return{count:list.length,value,cost,gain:kv-cost,unknown:list.length-known.length};
 }
 function renderCollTypeTotals(tab){
@@ -5017,7 +5250,7 @@ function renderCollTypeTotals(tab){
     return`<div class="metric" onclick="showCollTab('${k}')" style="cursor:pointer;${active?'border-color:var(--text);':''}${k==='all'?'background:var(--surface2)':''}">
       <div class="metric-label">${label} · ${t.count}</div>
       <div class="metric-value" style="font-variant-numeric:tabular-nums">${fm(t.value)}</div>
-      <div class="metric-sub">cost ${fm(t.cost)}${t.unknown?` <span title="${t.unknown} Card Ladder slab${t.unknown===1?'':'s'} with no cost — left out of cost and gain">(${t.unknown} without cost)</span>`:''} · <span style="color:${t.gain>=0?'var(--green)':'var(--red)'};font-weight:600">${t.gain>=0?'+':''}${fm(t.gain)}</span></div>
+      <div class="metric-sub">cost ${fm(t.cost)}${t.unknown?` <span title="${t.unknown} item${t.unknown===1?'':'s'} whose set isn't in your purchases - left out of cost and gain">(${t.unknown} without cost)</span>`:''} · <span style="color:${t.gain>=0?'var(--green)':'var(--red)'};font-weight:600">${t.gain>=0?'+':''}${fm(t.gain)}</span></div>
     </div>`;}).join('');
 }
 
@@ -5030,7 +5263,7 @@ function deleteCollItem(idx){
 // ---- SETTINGS ----
 function renderSettings(){
   const s=state.settings;
-  document.getElementById('set-cm').value=s.cmFee;{const cl=document.getElementById('set-cl-cur');if(cl)cl.value=s.clCurrency||'USD';}document.getElementById('set-eb').value=s.ebFee;document.getElementById('set-ot').value=s.otFee;document.getElementById('set-inventory').value=s.inventoryValue||0;
+  renderPaydayOverrides();document.getElementById('set-cm').value=s.cmFee;{const cl=document.getElementById('set-cl-cur');if(cl)cl.value=s.clCurrency||'USD';}document.getElementById('set-eb').value=s.ebFee;document.getElementById('set-ot').value=s.otFee;document.getElementById('set-inventory').value=s.inventoryValue||0;
   document.getElementById('pkg-settings').innerHTML=state.packaging.map((p,i)=>`<div class="settings-row"><label>${p.name}</label><input type="number" step="0.0001" value="${p.cost.toFixed(4)}" onchange="updatePkgCost(${i},this.value)"><button class="btn sm danger" onclick="removePkg(${i})" style="margin-left:6px"><i class="ti ti-trash"></i></button></div>`).join('');
   document.getElementById('postage-settings').innerHTML=state.postage.map((p,i)=>`<div class="settings-row"><label>${p.name}</label><input type="number" step="0.01" value="${p.cost.toFixed(2)}" onchange="updatePostCost(${i},this.value)"><button class="btn sm danger" onclick="removePost(${i})" style="margin-left:6px"><i class="ti ti-trash"></i></button></div>`).join('');
 }
@@ -5172,7 +5405,7 @@ function importCardLadderCsv(input){
       if(rows.length<2)throw new Error('The file has no cards in it.');
       const h=rows[0].map(x=>x.trim().toLowerCase()),col=n=>h.indexOf(n);
       const need=['card','condition','current value','graded cert #'];const miss=need.filter(n=>col(n)<0);
-      if(miss.length)throw new Error(`This doesn't look like a Card Ladder export — missing: ${miss.join(', ')}`);
+      if(miss.length)throw new Error(`This doesn't look like a Card Ladder export - missing: ${miss.join(', ')}`);
       const usd=(state.settings.clCurrency||'USD')==='USD';
       if(usd){try{await psaLoadFx();}catch(err){}}
       const rate=usd?psaFx.rate:1;
@@ -5185,7 +5418,7 @@ function importCardLadderCsv(input){
         if(grade&&!name.toUpperCase().includes(grade.toUpperCase()))name+=` - ${grade}`;
         const raw=num(get(r,'current value'));
         return{cert,grade,name,value:Math.round(raw/rate*100)/100,raw,cost:num(get(r,'investment')),set,number:get(r,'number'),game:clGame(get(r,'category'),set),
-          qty:parseInt(get(r,'quantity'))||1,added:clDate(get(r,'date purchased')),notes:[grade,notes,get(r,'population')?`Pop ${get(r,'population')}`:'',cert?`Cert ${cert}`:''].filter(Boolean).join(' — '),
+          qty:parseInt(get(r,'quantity'))||1,added:clDate(get(r,'date purchased')),notes:[grade,notes,get(r,'population')?`Pop ${get(r,'population')}`:'',cert?`Cert ${cert}`:''].filter(Boolean).join(' - '),
           flag:/no sales found|estimate/i.test(notes)};
       }).filter(x=>x.cert||x.name);
       const coll=state.collection||[];
@@ -5196,16 +5429,16 @@ function importCardLadderCsv(input){
       const updates=incoming.filter(x=>x.cert&&byCert.has(x.cert)),adds=incoming.filter(x=>!x.cert||!byCert.has(x.cert));
       const moneyNow=incoming.reduce((a,x)=>a+x.value*x.qty,0);
       let msg=`Card Ladder: ${incoming.length} graded card${incoming.length===1?'':'s'}, worth ${fm(moneyNow)}${usd?` (from US$${incoming.reduce((a,x)=>a+x.raw*x.qty,0).toLocaleString('en-US',{maximumFractionDigits:0})} at £1 = $${rate.toFixed(2)}${psaFx.live?' live':' estimated'})`:''}.\n\n• ${updates.length} price${updates.length===1?'':'s'} updated\n• ${adds.length} new graded card${adds.length===1?'':'s'} added`;
-      if(gone.length)msg+=`\n• ${gone.length} no longer in Card Ladder (sold?) — removed:\n   ${gone.slice(0,8).map(c=>c.name).join('\n   ')}`;
-      if(collectrGraded.length)msg+=`\n\nYou also have ${collectrGraded.length} graded item${collectrGraded.length===1?'':'s'} from Collectr (${fm(collectrGraded.reduce((a,c)=>a+(parseFloat(c.marketValue)||0),0))}). They'll be removed so graded cards aren’t counted twice — Card Ladder covers them from now on, and future Collectr imports skip graded cards.`;
-      msg+=`\n\nYour Collectr sealed and singles prices are not touched.${usd?'\n\n(Values read as US dollars — change this in Settings if your Card Ladder shows pounds.)':''}\n\nGo ahead?`;
+      if(gone.length)msg+=`\n• ${gone.length} no longer in Card Ladder (sold?) - removed:\n   ${gone.slice(0,8).map(c=>c.name).join('\n   ')}`;
+      if(collectrGraded.length)msg+=`\n\nYou also have ${collectrGraded.length} graded item${collectrGraded.length===1?'':'s'} from Collectr (${fm(collectrGraded.reduce((a,c)=>a+(parseFloat(c.marketValue)||0),0))}). They'll be removed so graded cards aren’t counted twice - Card Ladder covers them from now on, and future Collectr imports skip graded cards.`;
+      msg+=`\n\nYour Collectr sealed and singles prices are not touched.${usd?'\n\n(Values read as US dollars - change this in Settings if your Card Ladder shows pounds.)':''}\n\nGo ahead?`;
       if(!confirm(msg)){input.value='';return;}
       const removeIds=new Set([...gone,...collectrGraded].map(c=>c.id));
       state.collection=coll.filter(c=>!removeIds.has(c.id));
-      // Card Ladder gives £0 when it has no sales — keep the price you already have (e.g. one you typed in)
+      // Card Ladder gives £0 when it has no sales - keep the price you already have (e.g. one you typed in)
       const keptZero=[];
       updates.forEach(x=>{const c=byCert.get(x.cert);c.cost=0;
-        if(x.value>0){c.marketValue=Math.round(x.value*x.qty*100)/100;logItemValue(c);}else keptZero.push(`${x.name} — kept ${fm(c.marketValue)}`);
+        if(x.value>0){c.marketValue=Math.round(x.value*x.qty*100)/100;logItemValue(c);}else keptZero.push(`${x.name} - kept ${fm(c.marketValue)}`);
         c.name=x.name;c.notes=x.notes;c.cardSet=x.set;c.cn=x.number;c.game=x.game;});
       adds.forEach(x=>{const item={id:uid(),name:x.name,type:'graded',game:x.game,status:'collection',set:'Graded',cn:x.number,cost:0,marketValue:Math.round(x.value*x.qty*100)/100,
         priceUrl:'',notes:x.notes,added:x.added,source:'cardladder',cardSet:x.set,cert:x.cert};state.collection.push(item);logItemValue(item);});
@@ -5216,8 +5449,8 @@ function importCardLadderCsv(input){
       showToast(`Card Ladder imported: ${updates.length} updated, ${adds.length} added${removeIds.size?`, ${removeIds.size} removed`:''}`);
       const notes=[];
       if(keptZero.length)notes.push(`Card Ladder had no price (£0) for ${keptZero.length} card${keptZero.length===1?'':'s'}, so your existing price was kept:\n${keptZero.join('\n')}`);
-      if(newZero.length)notes.push(`${newZero.length} new card${newZero.length===1?'':'s'} came in at £0 — type a price in the Collection table once; future imports will keep it:\n${newZero.join('\n')}`);
-      if(flagged.length)notes.push(`Card Ladder marked ${flagged.length} value${flagged.length===1?'':'s'} as an estimate or “no sales found”:\n${flagged.map(x=>`${x.name} — ${fm(x.value)}`).join('\n')}`);
+      if(newZero.length)notes.push(`${newZero.length} new card${newZero.length===1?'':'s'} came in at £0 - type a price in the Collection table once; future imports will keep it:\n${newZero.join('\n')}`);
+      if(flagged.length)notes.push(`Card Ladder marked ${flagged.length} value${flagged.length===1?'':'s'} as an estimate or “no sales found”:\n${flagged.map(x=>`${x.name} - ${fm(x.value)}`).join('\n')}`);
       if(notes.length)setTimeout(()=>alert(notes.join('\n\n')),400);
     }catch(err){alert('Card Ladder import error: '+err.message);}
     input.value='';
@@ -5310,7 +5543,7 @@ function importCollectrCsv(input){
         if(itype==='graded'&&usesCardLadder){skippedGraded++;continue;} // graded cards come from Card Ladder now
         const game=mapGame(cat,portfolio);
         let notes=cols[notesIdx]||'';
-        if(grade&&grade!=='Ungraded') notes=grade+(notes?' — '+notes:'');
+        if(grade&&grade!=='Ungraded') notes=grade+(notes?' - '+notes:'');
         let name=cols[nameIdx].replace(/"/g,'').trim();
         if(qty>1) name=`${name} (x${qty})`;
         const cn=(cols[cardNumIdx]||'').replace(/"/g,'').trim();
@@ -5514,7 +5747,7 @@ function renderGamesPage(){
       options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: £${c.raw.toFixed(2)}`}}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:'rgba(128,128,128,0.08)'},ticks:{callback:v=>'£'+v,font:{size:11}}}}}
     });
   } else {
-    if(legendEl) legendEl.innerHTML='<span style="color:var(--muted);font-size:11px">No snapshot data yet — import a CSV</span>';
+    if(legendEl) legendEl.innerHTML='<span style="color:var(--muted);font-size:11px">No snapshot data yet - import a CSV</span>';
   }
 
   const CONDITION_COLORS={'Sealed':'#065F46','Near Mint':'#1D9E75','Good':'#185FA5','Played':'#BA7517','Poor':'#D85A30'};
@@ -5565,11 +5798,11 @@ function renderGamesPage(){
     return`<tr>
       <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${g.name}">${g.name}</td>
       <td><span style="font-size:11px;padding:2px 6px;border-radius:10px;background:${platformColorMap[g.platform]||'#888'}22;color:${platformColorMap[g.platform]||'#888'};font-weight:500">${g.platform}</span></td>
-      <td><span style="font-size:11px;font-weight:500;color:${CONDITION_COLORS[g.condition]||'var(--muted)'}">${g.condition||'—'}</span></td>
-      <td style="color:var(--muted)">${g.cost>0?fm(g.cost):'—'}</td>
+      <td><span style="font-size:11px;font-weight:500;color:${CONDITION_COLORS[g.condition]||'var(--muted)'}">${g.condition||'-'}</span></td>
+      <td style="color:var(--muted)">${g.cost>0?fm(g.cost):'-'}</td>
       <td>${fm(g.value)}</td>
-      <td class="${gain>=0?'profit-pos':'profit-neg'}">${g.cost>0?(gain>=0?'+':'')+fm(gain):'—'}</td>
-      <td class="${pct!==null&&pct>=0?'profit-pos':'profit-neg'}">${pct!==null?(pct>=0?'+':'')+pct.toFixed(1)+'%':'—'}</td>
+      <td class="${gain>=0?'profit-pos':'profit-neg'}">${g.cost>0?(gain>=0?'+':'')+fm(gain):'-'}</td>
+      <td class="${pct!==null&&pct>=0?'profit-pos':'profit-neg'}">${pct!==null?(pct>=0?'+':'')+pct.toFixed(1)+'%':'-'}</td>
       <td><button class="btn sm danger" onclick="deleteGame('${g.id}')"><i class="ti ti-trash"></i></button></td>
     </tr>`;
   }).join('');
@@ -5579,7 +5812,7 @@ function renderGamesPage(){
 async function init(){
   let t0=Date.now();
   const tick=setInterval(()=>{if(document.getElementById('pass-form')){t0=Date.now();return;}const secs=Math.round((Date.now()-t0)/1000);const el=document.getElementById('loading-secs');if(el)el.textContent=secs+'s';
-    if(secs===15){const h=document.getElementById('loading-help');if(h){h.style.display='block';h.innerHTML='Google Sheets is taking longer than usual to reply. This is on Google\'s side and usually clears within a minute — your data is safe.<br><button class="btn sm" style="margin-top:8px" onclick="location.reload()">Try again</button>';}}},1000);
+    if(secs===15){const h=document.getElementById('loading-help');if(h){h.style.display='block';h.innerHTML='Google Sheets is taking longer than usual to reply. This is on Google\'s side and usually clears within a minute - your data is safe.<br><button class="btn sm" style="margin-top:8px" onclick="location.reload()">Try again</button>';}}},1000);
   try{
     if(!getKey()) await askPasscode();
     const holidays=Promise.race([loadBankHolidays(),new Promise(r=>setTimeout(r,3000))]);
